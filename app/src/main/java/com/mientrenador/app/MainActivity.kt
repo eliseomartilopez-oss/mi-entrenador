@@ -4,34 +4,44 @@ package com.mientrenador.app
 import android.app.Activity
 import android.os.Bundle
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Button
 import android.widget.ScrollView
 import android.widget.Toast
 
 class MainActivity : Activity() {
 
+    private val fondo = Color.rgb(18, 22, 30)
+    private val azul = Color.rgb(38, 91, 125)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val fondo = Color.rgb(18, 22, 30)
+        window.statusBarColor = fondo
+        window.navigationBarColor = fondo
 
         val pantalla = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(28, 35, 28, 30)
+            gravity = Gravity.CENTER
+            setPadding(dp(20), dp(12), dp(20), dp(12))
             setBackgroundColor(fondo)
         }
 
-        val scroll = ScrollView(this)
-        scroll.addView(pantalla)
+        val scroll = ScrollView(this).apply {
+            setBackgroundColor(fondo)
+            isFillViewport = true
+            addView(pantalla)
+        }
 
         val titulo = TextView(this).apply {
             text = "MI ENTRENADOR"
-            textSize = 30f
+            textSize = 29f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
+            setTypeface(null, Typeface.BOLD)
         }
 
         val subtitulo = TextView(this).apply {
@@ -45,10 +55,11 @@ class MainActivity : Activity() {
         pantalla.addView(subtitulo)
 
         val separador = TextView(this).apply {
-            text = "\nELIGE TU APARTADO\n"
-            textSize = 17f
+            text = "ELIGE TU APARTADO"
+            textSize = 16f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
+            setPadding(0, dp(18), 0, dp(10))
         }
 
         pantalla.addView(separador)
@@ -60,10 +71,11 @@ class MainActivity : Activity() {
         crearBoton(pantalla, "CONFIGURACIÓN")
 
         val pie = TextView(this).apply {
-            text = "\nFUERZA · CONSTANCIA · PROGRESO"
-            textSize = 14f
+            text = "FUERZA · CONSTANCIA · PROGRESO"
+            textSize = 13f
             setTextColor(Color.LTGRAY)
             gravity = Gravity.CENTER
+            setPadding(0, dp(16), 0, dp(4))
         }
 
         pantalla.addView(pie)
@@ -75,11 +87,20 @@ class MainActivity : Activity() {
         pantalla: LinearLayout,
         nombre: String
     ) {
-        val boton = Button(this).apply {
+        val forma = GradientDrawable().apply {
+            setColor(azul)
+            cornerRadius = dp(12).toFloat()
+        }
+
+        val boton = TextView(this).apply {
             text = nombre
-            textSize = 16f
+            textSize = 15f
             setTextColor(Color.WHITE)
-            setBackgroundColor(Color.rgb(38, 91, 125))
+            gravity = Gravity.CENTER
+            setTypeface(null, Typeface.BOLD)
+            background = forma
+            isClickable = true
+            isFocusable = true
 
             setOnClickListener {
                 Toast.makeText(
@@ -92,10 +113,14 @@ class MainActivity : Activity() {
 
         val parametros = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
-            65
+            dp(44)
         )
 
-        parametros.setMargins(0, 10, 0, 10)
+        parametros.setMargins(0, dp(4), 0, dp(4))
         pantalla.addView(boton, parametros)
+    }
+
+    private fun dp(valor: Int): Int {
+        return (valor * resources.displayMetrics.density).toInt()
     }
 }
