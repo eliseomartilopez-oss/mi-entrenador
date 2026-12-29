@@ -14,6 +14,9 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.ScrollView
 import android.widget.Toast
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class MainActivity : Activity() {
 
@@ -24,6 +27,11 @@ class MainActivity : Activity() {
     private var descanso = 60
     private var temporizador: CountDownTimer? = null
     private var textoCronometro: TextView? = null
+    private var seriesCompletadas = 0
+
+    private val preferencias by lazy {
+        getSharedPreferences("MiEntrenador", MODE_PRIVATE)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -133,9 +141,11 @@ class MainActivity : Activity() {
                 completada = !completada
 
                 if (completada) {
+                    seriesCompletadas++
                     text = "✓ SERIE $numero COMPLETADA"
                     background = forma(verde)
                 } else {
+                    seriesCompletadas--
                     text = "SERIE $numero  ·  $repeticiones REPETICIONES"
                     background = forma(azul)
                 }
@@ -165,6 +175,8 @@ class MainActivity : Activity() {
     }
 
     private fun mostrarInicio() {
+        detenerCronometro()
+
         val pantalla = prepararPantalla()
 
         crearTitulo(pantalla, "MI ENTRENADOR")
@@ -184,7 +196,7 @@ class MainActivity : Activity() {
         }
 
         crearBoton(pantalla, "HISTORIAL") {
-            mensajePendiente("Historial")
+            mostrarHistorial()
         }
 
         crearBoton(pantalla, "CONFIGURACIÓN") {
@@ -223,6 +235,7 @@ class MainActivity : Activity() {
 
     private fun mostrarDia(dia: String) {
         detenerCronometro()
+        seriesCompletadas = 0
 
         val pantalla = prepararPantalla()
 
@@ -245,9 +258,13 @@ class MainActivity : Activity() {
                 15
             )
 
-            crearTexto(pantalla, "Pulsa cada serie cuando la hayas terminado.")
+            crearTexto(pantalla, "Pulsa cada serie al terminarla.")
 
             crearCronometro(pantalla)
+
+            crearBoton(pantalla, "FINALIZAR ENTRENAMIENTO") {
+                finalizarEntrenamiento(dia)
+            }
 
         } else {
             crearTexto(pantalla, "Estamos preparando esta rutina.")
@@ -255,6 +272,84 @@ class MainActivity : Activity() {
 
         crearBoton(pantalla, "VOLVER A ENTRENAMIENTOS") {
             mostrarEntrenamientos()
+        }
+    }
+
+    private fun finalizarEntrenamiento(dia: String) {
+        if (seriesCompletadas == 0) {
+            Toast.makeText(
+                this,
+                "Marca al menos una serie antes de finalizar.",
+                Toast.LENGTH_LONG
+            ).show()
+            return
+        }
+
+        detenerCronometro()
+
+        val fecha = SimpleDateFormat(
+            "dd/MM/yyyy HH:mm",
+            Locale("es", "ES")
+        ).format(Date())
+
+        val registro = "$fecha — $dia — $seriesCompletadas de 6 series"
+
+        val anterior = preferencias.getString("historial", "") ?: ""
+
+        val nuevo = if (anterior.isEmpty()) {
+            registro
+        } else {
+            "$anterior\n$registro"
+        }
+
+        preferencias.edit()
+            .putString("historial", nuevo)
+            .apply()
+
+        Toast.makeText(
+            this,
+            "¡Entrenamiento guardado!",
+            Toast.LENGTH_LONG
+        ).show()
+
+        mostrarHistorial()
+    }
+
+    private fun mostrarHistorial() {
+        detenerCronometro()
+
+        val pantalla = prepararPantalla()
+
+        crearTitulo(pantalla, "MI HISTORIAL")
+
+        val historial = preferencias.getString("historial", "") ?: ""
+
+        if (historial.isBlank()) {
+            crearTexto(pantalla, "Todavía no tienes entrenamientos guardados.")
+        } else {
+            val registros = historial.split("\n").filter { it.isNotBlank() }
+
+            for (registro in registros.reversed()) {
+                val elemento = TextView(this).apply {
+                    text = registro
+                    textSize = 15f
+                    setTextColor(Color.WHITE)
+                    gravity = Gravity.CENTER
+                    background = forma(azul)
+                    setPadding(dp(12), dp(14), dp(12), dp(14))
+                }
+
+                val parametros = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                parametros.setMargins(0, dp(5), 0, dp(5))
+                pantalla.addView(elemento, parametros)
+            }
+        }
+
+        crearBoton(pantalla, "VOLVER AL INICIO") {
+            mostrarInicio()
         }
     }
 
@@ -287,6 +382,7 @@ class MainActivity : Activity() {
                 background = forma(
                     if (descanso == segundos) verde else azul
                 )
+
                 setOnClickListener {
                     temporizador?.cancel()
                     temporizador = null
