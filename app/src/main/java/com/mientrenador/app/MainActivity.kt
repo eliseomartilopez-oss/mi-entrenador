@@ -16,6 +16,7 @@ class MainActivity : Activity() {
 
     private val fondo = Color.rgb(18, 22, 30)
     private val azul = Color.rgb(38, 91, 125)
+    private val verde = Color.rgb(35, 120, 75)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -72,18 +73,13 @@ class MainActivity : Activity() {
         nombre: String,
         accion: () -> Unit
     ) {
-        val forma = GradientDrawable().apply {
-            setColor(azul)
-            cornerRadius = dp(12).toFloat()
-        }
-
         val boton = TextView(this).apply {
             text = nombre
             textSize = 16f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
             setTypeface(null, Typeface.BOLD)
-            background = forma
+            background = forma(azul)
             isClickable = true
             isFocusable = true
             setOnClickListener { accion() }
@@ -95,6 +91,65 @@ class MainActivity : Activity() {
         )
         parametros.setMargins(0, dp(6), 0, dp(6))
         pantalla.addView(boton, parametros)
+    }
+
+    private fun forma(color: Int): GradientDrawable {
+        return GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = dp(12).toFloat()
+        }
+    }
+
+    private fun crearSerie(
+        pantalla: LinearLayout,
+        numero: Int,
+        repeticiones: Int
+    ) {
+        var completada = false
+
+        val serie = TextView(this).apply {
+            text = "SERIE $numero  ·  $repeticiones REPETICIONES"
+            textSize = 14f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            setTypeface(null, Typeface.BOLD)
+            background = forma(azul)
+            isClickable = true
+            isFocusable = true
+
+            setOnClickListener {
+                completada = !completada
+
+                if (completada) {
+                    text = "✓ SERIE $numero COMPLETADA"
+                    background = forma(verde)
+                } else {
+                    text = "SERIE $numero  ·  $repeticiones REPETICIONES"
+                    background = forma(azul)
+                }
+            }
+        }
+
+        val parametros = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            dp(48)
+        )
+        parametros.setMargins(0, dp(4), 0, dp(4))
+        pantalla.addView(serie, parametros)
+    }
+
+    private fun crearEjercicio(
+        pantalla: LinearLayout,
+        nombre: String,
+        detalle: String,
+        repeticiones: Int
+    ) {
+        crearTexto(pantalla, nombre)
+        crearTexto(pantalla, detalle)
+
+        crearSerie(pantalla, 1, repeticiones)
+        crearSerie(pantalla, 2, repeticiones)
+        crearSerie(pantalla, 3, repeticiones)
     }
 
     private fun mostrarInicio() {
@@ -145,7 +200,7 @@ class MainActivity : Activity() {
             mostrarDia("SÁBADO")
         }
 
-        crearTexto(pantalla, "También podremos iniciar entrenamientos en otros días.")
+        crearTexto(pantalla, "También podremos entrenar otros días.")
 
         crearBoton(pantalla, "VOLVER AL INICIO") {
             mostrarInicio()
@@ -156,16 +211,27 @@ class MainActivity : Activity() {
         val pantalla = prepararPantalla()
 
         crearTitulo(pantalla, dia)
-        crearTexto(pantalla, "TU RUTINA DE ENTRENAMIENTO")
-        crearTexto(
-            pantalla,
-            "Aquí aparecerán tus ejercicios, series, repeticiones y descansos."
-        )
 
-        crearTexto(
-            pantalla,
-            "Estamos preparando tu rutina para este día."
-        )
+        if (dia == "MARTES") {
+            crearTexto(pantalla, "TU RUTINA")
+            crearEjercicio(
+                pantalla,
+                "FLEXIONES",
+                "3 series de 10 repeticiones",
+                10
+            )
+
+            crearEjercicio(
+                pantalla,
+                "APERTURAS EN EL SUELO",
+                "Con botellas de 3 litros · 3 series",
+                15
+            )
+
+            crearTexto(pantalla, "Pulsa cada serie cuando la hayas terminado.")
+        } else {
+            crearTexto(pantalla, "Estamos preparando esta rutina.")
+        }
 
         crearBoton(pantalla, "VOLVER A ENTRENAMIENTOS") {
             mostrarEntrenamientos()
