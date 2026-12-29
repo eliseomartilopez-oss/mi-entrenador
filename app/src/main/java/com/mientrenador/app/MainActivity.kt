@@ -135,21 +135,21 @@ class MainActivity : Activity() {
         pantalla: LinearLayout,
         nombre: String,
         detalle: String,
-repeticiones: Int,
-numeroSeries: Int = 3
+        repeticiones: Int,
+        numeroSeries: Int = 3
     ) {
         crearTexto(pantalla, nombre)
         crearTexto(pantalla, detalle)
 
         val ejercicio = EjercicioRegistro(
             nombre,
-            mutableListOf(repeticiones, repeticiones, repeticiones),
-            mutableListOf(false, false, false)
+            MutableList(numeroSeries) { repeticiones },
+            MutableList(numeroSeries) { false }
         )
 
         ejerciciosActuales.add(ejercicio)
 
-        for (i in 0 until 3) {
+        for (i in 0 until numeroSeries) {
             val fila = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -221,7 +221,6 @@ numeroSeries: Int = 3
                 }
 
                 ejercicio.repeticiones[i] = valor
-
                 ejercicio.completadas[i] = !ejercicio.completadas[i]
 
                 if (ejercicio.completadas[i]) {
@@ -307,57 +306,55 @@ numeroSeries: Int = 3
         }
     }
 
-    
-private fun mostrarDia(dia: String) {
-    detenerCronometro()
-    ejerciciosActuales.clear()
+    private fun mostrarDia(dia: String) {
+        detenerCronometro()
+        ejerciciosActuales.clear()
 
-    val pantalla = prepararPantalla()
-    val sesion = RoutineCatalog.obtenerPorDia(dia)
+        val pantalla = prepararPantalla()
+        val sesion = RoutineCatalog.obtenerPorDia(dia)
 
-    crearTitulo(pantalla, dia)
+        crearTitulo(pantalla, dia)
 
-    if (sesion == null) {
-        crearTexto(pantalla, "No hay una rutina configurada para este día.")
-    } else {
-        crearTexto(pantalla, sesion.titulo.uppercase(Locale.getDefault()))
-        crearTexto(pantalla, sesion.enfoque)
+        if (sesion == null) {
+            crearTexto(pantalla, "No hay una rutina configurada para este día.")
+        } else {
+            crearTexto(pantalla, sesion.titulo.uppercase(Locale.getDefault()))
+            crearTexto(pantalla, sesion.enfoque)
 
-        sesion.ejercicios.forEach { ejercicio ->
-            val repeticionesIniciales = Regex("\\d+")
-                .find(ejercicio.repeticiones)
-                ?.value
-                ?.toIntOrNull() ?: 10
+            sesion.ejercicios.forEach { ejercicio ->
+                val repeticionesIniciales = Regex("\\d+")
+                    .find(ejercicio.repeticiones)
+                    ?.value
+                    ?.toIntOrNull() ?: 10
 
-            val detalle = "${ejercicio.series} series · ${ejercicio.repeticiones} · Descanso: ${ejercicio.descansoSegundos}s\nMaterial: ${ejercicio.material}"
+                val detalle = "${ejercicio.series} series · ${ejercicio.repeticiones} · Descanso: ${ejercicio.descansoSegundos}s\nMaterial: ${ejercicio.material}"
 
-            crearEjercicio(
+                crearEjercicio(
+                    pantalla,
+                    ejercicio.nombre.uppercase(Locale.getDefault()),
+                    detalle,
+                    repeticionesIniciales,
+                    ejercicio.series
+                )
+            }
+
+            crearTexto(
                 pantalla,
-                ejercicio.nombre.uppercase(Locale.getDefault()),
-                detalle,
-                repeticionesIniciales,
-                ejercicio.series
+                "Puedes ajustar las repeticiones de cada serie."
             )
+
+            descanso = sesion.ejercicios.firstOrNull()?.descansoSegundos ?: 60
+            crearCronometro(pantalla)
+
+            crearBoton(pantalla, "FINALIZAR ENTRENAMIENTO") {
+                finalizarEntrenamiento(dia)
+            }
         }
 
-        crearTexto(
-            pantalla,
-            "Puedes ajustar las repeticiones de cada serie."
-        )
-
-        descanso = sesion.ejercicios.firstOrNull()?.descansoSegundos ?: 60
-        crearCronometro(pantalla)
-
-        crearBoton(pantalla, "FINALIZAR ENTRENAMIENTO") {
-            finalizarEntrenamiento(dia)
+        crearBoton(pantalla, "VOLVER A ENTRENAMIENTOS") {
+            mostrarEntrenamientos()
         }
     }
-
-    crearBoton(pantalla, "VOLVER A ENTRENAMIENTOS") {
-        mostrarEntrenamientos()
-    }
-}
-
 
     private fun finalizarEntrenamiento(dia: String) {
         val haySeries = ejerciciosActuales.any { ejercicio ->
