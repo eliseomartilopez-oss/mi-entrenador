@@ -23,69 +23,54 @@ class MainActivity : Activity() {
         window.statusBarColor = fondo
         window.navigationBarColor = fondo
 
-        val pantalla = LinearLayout(this).apply {
+        mostrarInicio()
+    }
+
+    private fun prepararPantalla(): LinearLayout {
+        val contenido = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(20), dp(12), dp(20), dp(12))
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            setPadding(dp(20), dp(20), dp(20), dp(20))
             setBackgroundColor(fondo)
         }
 
         val scroll = ScrollView(this).apply {
             setBackgroundColor(fondo)
             isFillViewport = true
-            addView(pantalla)
+            addView(contenido)
         }
 
+        setContentView(scroll)
+        return contenido
+    }
+
+    private fun crearTitulo(pantalla: LinearLayout, texto: String) {
         val titulo = TextView(this).apply {
-            text = "MI ENTRENADOR"
-            textSize = 29f
+            text = texto
+            textSize = 25f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
             setTypeface(null, Typeface.BOLD)
+            setPadding(0, dp(12), 0, dp(18))
         }
-
-        val subtitulo = TextView(this).apply {
-            text = "Tu progreso empieza hoy"
-            textSize = 17f
-            setTextColor(Color.LTGRAY)
-            gravity = Gravity.CENTER
-        }
-
         pantalla.addView(titulo)
-        pantalla.addView(subtitulo)
+    }
 
-        val separador = TextView(this).apply {
-            text = "ELIGE TU APARTADO"
+    private fun crearTexto(pantalla: LinearLayout, texto: String) {
+        val mensaje = TextView(this).apply {
+            text = texto
             textSize = 16f
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
-            setPadding(0, dp(18), 0, dp(10))
-        }
-
-        pantalla.addView(separador)
-
-        crearBoton(pantalla, "ENTRENAMIENTOS")
-        crearBoton(pantalla, "MI CALENDARIO")
-        crearBoton(pantalla, "MI PROGRESO")
-        crearBoton(pantalla, "HISTORIAL")
-        crearBoton(pantalla, "CONFIGURACIÓN")
-
-        val pie = TextView(this).apply {
-            text = "FUERZA · CONSTANCIA · PROGRESO"
-            textSize = 13f
             setTextColor(Color.LTGRAY)
             gravity = Gravity.CENTER
-            setPadding(0, dp(16), 0, dp(4))
+            setPadding(dp(8), dp(10), dp(8), dp(10))
         }
-
-        pantalla.addView(pie)
-
-        setContentView(scroll)
+        pantalla.addView(mensaje)
     }
 
     private fun crearBoton(
         pantalla: LinearLayout,
-        nombre: String
+        nombre: String,
+        accion: () -> Unit
     ) {
         val forma = GradientDrawable().apply {
             setColor(azul)
@@ -94,30 +79,105 @@ class MainActivity : Activity() {
 
         val boton = TextView(this).apply {
             text = nombre
-            textSize = 15f
+            textSize = 16f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
             setTypeface(null, Typeface.BOLD)
             background = forma
             isClickable = true
             isFocusable = true
-
-            setOnClickListener {
-                Toast.makeText(
-                    this@MainActivity,
-                    "$nombre: próximamente",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
+            setOnClickListener { accion() }
         }
 
         val parametros = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
-            dp(44)
+            dp(50)
+        )
+        parametros.setMargins(0, dp(6), 0, dp(6))
+        pantalla.addView(boton, parametros)
+    }
+
+    private fun mostrarInicio() {
+        val pantalla = prepararPantalla()
+
+        crearTitulo(pantalla, "MI ENTRENADOR")
+        crearTexto(pantalla, "Tu progreso empieza hoy")
+        crearTexto(pantalla, "ELIGE TU APARTADO")
+
+        crearBoton(pantalla, "ENTRENAMIENTOS") {
+            mostrarEntrenamientos()
+        }
+
+        crearBoton(pantalla, "MI CALENDARIO") {
+            mensajePendiente("Mi calendario")
+        }
+
+        crearBoton(pantalla, "MI PROGRESO") {
+            mensajePendiente("Mi progreso")
+        }
+
+        crearBoton(pantalla, "HISTORIAL") {
+            mensajePendiente("Historial")
+        }
+
+        crearBoton(pantalla, "CONFIGURACIÓN") {
+            mensajePendiente("Configuración")
+        }
+
+        crearTexto(pantalla, "FUERZA · CONSTANCIA · PROGRESO")
+    }
+
+    private fun mostrarEntrenamientos() {
+        val pantalla = prepararPantalla()
+
+        crearTitulo(pantalla, "ENTRENAMIENTOS")
+        crearTexto(pantalla, "Selecciona el día que quieres entrenar")
+
+        crearBoton(pantalla, "MARTES") {
+            mostrarDia("MARTES")
+        }
+
+        crearBoton(pantalla, "JUEVES") {
+            mostrarDia("JUEVES")
+        }
+
+        crearBoton(pantalla, "SÁBADO") {
+            mostrarDia("SÁBADO")
+        }
+
+        crearTexto(pantalla, "También podremos iniciar entrenamientos en otros días.")
+
+        crearBoton(pantalla, "VOLVER AL INICIO") {
+            mostrarInicio()
+        }
+    }
+
+    private fun mostrarDia(dia: String) {
+        val pantalla = prepararPantalla()
+
+        crearTitulo(pantalla, dia)
+        crearTexto(pantalla, "TU RUTINA DE ENTRENAMIENTO")
+        crearTexto(
+            pantalla,
+            "Aquí aparecerán tus ejercicios, series, repeticiones y descansos."
         )
 
-        parametros.setMargins(0, dp(4), 0, dp(4))
-        pantalla.addView(boton, parametros)
+        crearTexto(
+            pantalla,
+            "Estamos preparando tu rutina para este día."
+        )
+
+        crearBoton(pantalla, "VOLVER A ENTRENAMIENTOS") {
+            mostrarEntrenamientos()
+        }
+    }
+
+    private fun mensajePendiente(nombre: String) {
+        Toast.makeText(
+            this,
+            "$nombre: próximamente",
+            Toast.LENGTH_SHORT
+        ).show()
     }
 
     private fun dp(valor: Int): Int {
