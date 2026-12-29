@@ -72,6 +72,7 @@ object RoutineCatalog {
                     "Plancha abdominal",
                     3, "20-40 segundos", 45,
                     "Peso corporal",
+                    "Core",
                     "Mantén el abdomen firme y evita hundir la cadera."
                 )
             )
