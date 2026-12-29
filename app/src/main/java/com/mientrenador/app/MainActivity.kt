@@ -9,11 +9,15 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.media.AudioManager
 import android.media.ToneGenerator
+import android.text.InputType
 import android.view.Gravity
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.ScrollView
 import android.widget.Toast
+import org.json.JSONArray
+import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -27,11 +31,18 @@ class MainActivity : Activity() {
     private var descanso = 60
     private var temporizador: CountDownTimer? = null
     private var textoCronometro: TextView? = null
-    private var seriesCompletadas = 0
 
     private val preferencias by lazy {
         getSharedPreferences("MiEntrenador", MODE_PRIVATE)
     }
+
+    private data class EjercicioRegistro(
+        val nombre: String,
+        val repeticiones: MutableList<Int>,
+        val completadas: MutableList<Boolean>
+    )
+
+    private val ejerciciosActuales = mutableListOf<EjercicioRegistro>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -120,46 +131,6 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun crearSerie(
-        pantalla: LinearLayout,
-        numero: Int,
-        repeticiones: Int
-    ) {
-        var completada = false
-
-        val serie = TextView(this).apply {
-            text = "SERIE $numero  ·  $repeticiones REPETICIONES"
-            textSize = 14f
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
-            setTypeface(null, Typeface.BOLD)
-            background = forma(azul)
-            isClickable = true
-            isFocusable = true
-
-            setOnClickListener {
-                completada = !completada
-
-                if (completada) {
-                    seriesCompletadas++
-                    text = "✓ SERIE $numero COMPLETADA"
-                    background = forma(verde)
-                } else {
-                    seriesCompletadas--
-                    text = "SERIE $numero  ·  $repeticiones REPETICIONES"
-                    background = forma(azul)
-                }
-            }
-        }
-
-        val parametros = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            dp(48)
-        )
-        parametros.setMargins(0, dp(4), 0, dp(4))
-        pantalla.addView(serie, parametros)
-    }
-
     private fun crearEjercicio(
         pantalla: LinearLayout,
         nombre: String,
@@ -169,9 +140,111 @@ class MainActivity : Activity() {
         crearTexto(pantalla, nombre)
         crearTexto(pantalla, detalle)
 
-        crearSerie(pantalla, 1, repeticiones)
-        crearSerie(pantalla, 2, repeticiones)
-        crearSerie(pantalla, 3, repeticiones)
+        val ejercicio = EjercicioRegistro(
+            nombre,
+            mutableListOf(repeticiones, repeticiones, repeticiones),
+            mutableListOf(false, false, false)
+        )
+
+        ejerciciosActuales.add(ejercicio)
+
+        for (i in 0 until 3) {
+            val fila = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, dp(3), 0, dp(3))
+            }
+
+            val numero = TextView(this).apply {
+                text = "SERIE ${i + 1}"
+                textSize = 14f
+                setTextColor(Color.WHITE)
+                setTypeface(null, Typeface.BOLD)
+                gravity = Gravity.CENTER
+            }
+
+            val parametrosNumero = LinearLayout.LayoutParams(
+                0,
+                dp(46),
+                1f
+            )
+            fila.addView(numero, parametrosNumero)
+
+            val campo = EditText(this).apply {
+                setText(repeticiones.toString())
+                textSize = 16f
+                setTextColor(Color.WHITE)
+                setHintTextColor(Color.LTGRAY)
+                hint = "Reps"
+                gravity = Gravity.CENTER
+                inputType = InputType.TYPE_CLASS_NUMBER
+                background = forma(Color.rgb(55, 62, 75))
+                setPadding(dp(5), 0, dp(5), 0)
+                selectAll()
+            }
+
+            val parametrosCampo = LinearLayout.LayoutParams(
+                dp(75),
+                dp(46)
+            )
+            parametrosCampo.setMargins(dp(5), 0, dp(8), 0)
+            fila.addView(campo, parametrosCampo)
+
+            val boton = TextView(this).apply {
+                text = "COMPLETAR"
+                textSize = 12f
+                setTextColor(Color.WHITE)
+                gravity = Gravity.CENTER
+                setTypeface(null, Typeface.BOLD)
+                background = forma(azul)
+                isClickable = true
+                isFocusable = true
+            }
+
+            val parametrosBoton = LinearLayout.LayoutParams(
+                dp(112),
+                dp(46)
+            )
+            fila.addView(boton, parametrosBoton)
+
+            boton.setOnClickListener {
+                val valor = campo.text.toString().toIntOrNull()
+
+                if (valor == null || valor <= 0) {
+                    Toast.makeText(
+                        this,
+                        "Introduce un número de repeticiones válido.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    return@setOnClickListener
+                }
+
+                ejercicio.repeticiones[i] = valor
+
+                ejercicio.completadas[i] = !ejercicio.completadas[i]
+
+                if (ejercicio.completadas[i]) {
+                    boton.text = "✓ HECHA"
+                    boton.background = forma(verde)
+                    campo.isEnabled = false
+                    campo.setTextColor(Color.LTGRAY)
+                } else {
+                    boton.text = "COMPLETAR"
+                    boton.background = forma(azul)
+                    campo.isEnabled = true
+                    campo.setTextColor(Color.WHITE)
+                }
+            }
+
+            val parametrosFila = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            parametrosFila.setMargins(0, dp(2), 0, dp(2))
+
+            fila.background = forma(Color.rgb(30, 36, 47))
+            pantalla.addView(fila, parametrosFila)
+        }
     }
 
     private fun mostrarInicio() {
@@ -235,7 +308,7 @@ class MainActivity : Activity() {
 
     private fun mostrarDia(dia: String) {
         detenerCronometro()
-        seriesCompletadas = 0
+        ejerciciosActuales.clear()
 
         val pantalla = prepararPantalla()
 
@@ -247,7 +320,7 @@ class MainActivity : Activity() {
             crearEjercicio(
                 pantalla,
                 "FLEXIONES",
-                "3 series de 10 repeticiones",
+                "3 series · 10 repeticiones previstas",
                 10
             )
 
@@ -258,7 +331,10 @@ class MainActivity : Activity() {
                 15
             )
 
-            crearTexto(pantalla, "Pulsa cada serie al terminarla.")
+            crearTexto(
+                pantalla,
+                "Puedes cambiar las repeticiones de cada serie."
+            )
 
             crearCronometro(pantalla)
 
@@ -276,7 +352,11 @@ class MainActivity : Activity() {
     }
 
     private fun finalizarEntrenamiento(dia: String) {
-        if (seriesCompletadas == 0) {
+        val haySeries = ejerciciosActuales.any { ejercicio ->
+            ejercicio.completadas.any { it }
+        }
+
+        if (!haySeries) {
             Toast.makeText(
                 this,
                 "Marca al menos una serie antes de finalizar.",
@@ -292,18 +372,44 @@ class MainActivity : Activity() {
             Locale("es", "ES")
         ).format(Date())
 
-        val registro = "$fecha — $dia — $seriesCompletadas de 6 series"
+        val registro = JSONObject()
+        registro.put("fecha", fecha)
+        registro.put("dia", dia)
 
-        val anterior = preferencias.getString("historial", "") ?: ""
+        val listaEjercicios = JSONArray()
 
-        val nuevo = if (anterior.isEmpty()) {
-            registro
-        } else {
-            "$anterior\n$registro"
+        for (ejercicio in ejerciciosActuales) {
+            val ejercicioJson = JSONObject()
+            ejercicioJson.put("nombre", ejercicio.nombre)
+
+            val listaSeries = JSONArray()
+
+            for (i in ejercicio.repeticiones.indices) {
+                val serie = JSONObject()
+                serie.put("numero", i + 1)
+                serie.put("repeticiones", ejercicio.repeticiones[i])
+                serie.put("completada", ejercicio.completadas[i])
+                listaSeries.put(serie)
+            }
+
+            ejercicioJson.put("series", listaSeries)
+            listaEjercicios.put(ejercicioJson)
         }
 
+        registro.put("ejercicios", listaEjercicios)
+
+        val historial = try {
+            JSONArray(
+                preferencias.getString("historial_detallado", "[]") ?: "[]"
+            )
+        } catch (_: Exception) {
+            JSONArray()
+        }
+
+        historial.put(registro)
+
         preferencias.edit()
-            .putString("historial", nuevo)
+            .putString("historial_detallado", historial.toString())
             .apply()
 
         Toast.makeText(
@@ -322,12 +428,81 @@ class MainActivity : Activity() {
 
         crearTitulo(pantalla, "MI HISTORIAL")
 
-        val historial = preferencias.getString("historial", "") ?: ""
+        val historialAntiguo =
+            preferencias.getString("historial", "") ?: ""
 
-        if (historial.isBlank()) {
+        val historialNuevo = try {
+            JSONArray(
+                preferencias.getString("historial_detallado", "[]") ?: "[]"
+            )
+        } catch (_: Exception) {
+            JSONArray()
+        }
+
+        if (historialAntiguo.isBlank() && historialNuevo.length() == 0) {
             crearTexto(pantalla, "Todavía no tienes entrenamientos guardados.")
-        } else {
-            val registros = historial.split("\n").filter { it.isNotBlank() }
+        }
+
+        for (i in historialNuevo.length() - 1 downTo 0) {
+            val registro = historialNuevo.getJSONObject(i)
+
+            crearTexto(
+                pantalla,
+                "${registro.optString("dia")} · ${registro.optString("fecha")}"
+            )
+
+            val ejercicios = registro.optJSONArray("ejercicios")
+                ?: JSONArray()
+
+            for (j in 0 until ejercicios.length()) {
+                val ejercicio = ejercicios.getJSONObject(j)
+
+                val nombre = ejercicio.optString("nombre")
+                val series = ejercicio.optJSONArray("series")
+                    ?: JSONArray()
+
+                crearTexto(pantalla, nombre)
+
+                for (k in 0 until series.length()) {
+                    val serie = series.getJSONObject(k)
+
+                    val numero = serie.optInt("numero")
+                    val reps = serie.optInt("repeticiones")
+                    val completada = serie.optBoolean("completada")
+
+                    val estado = if (completada) {
+                        "✓ COMPLETADA"
+                    } else {
+                        "No completada"
+                    }
+
+                    val elemento = TextView(this).apply {
+                        text = "Serie $numero: $reps repeticiones · $estado"
+                        textSize = 14f
+                        setTextColor(Color.WHITE)
+                        gravity = Gravity.CENTER
+                        background = forma(
+                            if (completada) verde else azul
+                        )
+                        setPadding(dp(8), dp(10), dp(8), dp(10))
+                    }
+
+                    val parametros = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    )
+                    parametros.setMargins(0, dp(3), 0, dp(3))
+                    pantalla.addView(elemento, parametros)
+                }
+            }
+        }
+
+        if (historialAntiguo.isNotBlank()) {
+            crearTexto(pantalla, "ENTRENAMIENTOS ANTERIORES")
+
+            val registros = historialAntiguo
+                .split("\n")
+                .filter { it.isNotBlank() }
 
             for (registro in registros.reversed()) {
                 val elemento = TextView(this).apply {
