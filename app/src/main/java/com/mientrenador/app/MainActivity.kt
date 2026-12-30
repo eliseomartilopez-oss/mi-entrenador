@@ -140,10 +140,78 @@ class MainActivity : Activity() {
         detalle: String,
         repeticiones: Int,
         numeroSeries: Int = 3,
-        descansoSegundos: Int = 60
+        descansoSegundos: Int = 60,
+        grupoMuscular: String = "Entrenamiento",
+        instrucciones: String = "Realiza el movimiento de forma controlada.",
+        material: String = "Peso corporal"
     ) {
-        crearTexto(pantalla, nombre)
-        crearTexto(pantalla, detalle)
+        val tarjeta = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            background = forma(Color.rgb(30, 36, 47))
+        }
+
+        val parametrosTarjeta = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        parametrosTarjeta.setMargins(0, dp(9), 0, dp(9))
+        pantalla.addView(tarjeta, parametrosTarjeta)
+
+        val titulo = TextView(this).apply {
+            text = nombre
+            textSize = 19f
+            setTextColor(Color.WHITE)
+            setTypeface(null, Typeface.BOLD)
+            gravity = Gravity.START
+            setPadding(0, 0, 0, dp(5))
+        }
+        tarjeta.addView(titulo)
+
+        val musculo = TextView(this).apply {
+            text = "MÚSCULO PRINCIPAL  ·  $grupoMuscular"
+            textSize = 12f
+            setTextColor(Color.rgb(120, 190, 235))
+            setTypeface(null, Typeface.BOLD)
+            gravity = Gravity.START
+            setPadding(0, 0, 0, dp(12))
+        }
+        tarjeta.addView(musculo)
+
+        val etiquetaInstrucciones = TextView(this).apply {
+            text = "CÓMO HACERLO"
+            textSize = 12f
+            setTextColor(Color.LTGRAY)
+            setTypeface(null, Typeface.BOLD)
+        }
+        tarjeta.addView(etiquetaInstrucciones)
+
+        val textoInstrucciones = TextView(this).apply {
+            text = instrucciones
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.START
+            setPadding(0, dp(5), 0, dp(13))
+        }
+        tarjeta.addView(textoInstrucciones)
+
+        val prescripcion = TextView(this).apply {
+            text = "$numeroSeries SERIES  ·  $detalle"
+            textSize = 13f
+            setTextColor(Color.LTGRAY)
+            gravity = Gravity.START
+            setPadding(0, 0, 0, dp(7))
+        }
+        tarjeta.addView(prescripcion)
+
+        val textoMaterial = TextView(this).apply {
+            text = "MATERIAL  ·  $material"
+            textSize = 13f
+            setTextColor(Color.rgb(180, 195, 210))
+            gravity = Gravity.START
+            setPadding(0, 0, 0, dp(12))
+        }
+        tarjeta.addView(textoMaterial)
 
         val ejercicio = EjercicioRegistro(
             nombre,
@@ -157,30 +225,29 @@ class MainActivity : Activity() {
             val fila = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, dp(3), 0, dp(3))
+                setPadding(dp(7), dp(4), dp(7), dp(4))
+                background = forma(Color.rgb(39, 47, 60))
             }
 
             val numero = TextView(this).apply {
                 text = "SERIE ${i + 1}"
-                textSize = 14f
+                textSize = 13f
                 setTextColor(Color.WHITE)
                 setTypeface(null, Typeface.BOLD)
                 gravity = Gravity.CENTER
             }
 
-            val parametrosNumero = LinearLayout.LayoutParams(
-                0,
-                dp(46),
-                1f
+            fila.addView(
+                numero,
+                LinearLayout.LayoutParams(0, dp(46), 1f)
             )
-            fila.addView(numero, parametrosNumero)
 
             val campo = EditText(this).apply {
                 setText(repeticiones.toString())
                 textSize = 16f
                 setTextColor(Color.WHITE)
                 setHintTextColor(Color.LTGRAY)
-                hint = "Reps"
+                hint = "Cantidad"
                 gravity = Gravity.CENTER
                 inputType = InputType.TYPE_CLASS_NUMBER
                 background = forma(Color.rgb(55, 62, 75))
@@ -190,7 +257,7 @@ class MainActivity : Activity() {
 
             val parametrosCampo = LinearLayout.LayoutParams(
                 dp(75),
-                dp(46)
+                dp(44)
             )
             parametrosCampo.setMargins(dp(5), 0, dp(8), 0)
             fila.addView(campo, parametrosCampo)
@@ -206,11 +273,10 @@ class MainActivity : Activity() {
                 isFocusable = true
             }
 
-            val parametrosBoton = LinearLayout.LayoutParams(
-                dp(112),
-                dp(46)
+            fila.addView(
+                boton,
+                LinearLayout.LayoutParams(dp(108), dp(44))
             )
-            fila.addView(boton, parametrosBoton)
 
             boton.setOnClickListener {
                 val valor = campo.text.toString().toIntOrNull()
@@ -218,7 +284,7 @@ class MainActivity : Activity() {
                 if (valor == null || valor <= 0) {
                     Toast.makeText(
                         this,
-                        "Introduce un número de repeticiones válido.",
+                        "Introduce una cantidad válida.",
                         Toast.LENGTH_SHORT
                     ).show()
                     return@setOnClickListener
@@ -245,10 +311,8 @@ class MainActivity : Activity() {
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             )
-            parametrosFila.setMargins(0, dp(2), 0, dp(2))
-
-            fila.background = forma(Color.rgb(30, 36, 47))
-            pantalla.addView(fila, parametrosFila)
+            parametrosFila.setMargins(0, dp(3), 0, dp(3))
+            tarjeta.addView(fila, parametrosFila)
         }
     }
 
@@ -332,7 +396,8 @@ class MainActivity : Activity() {
                     ?.value
                     ?.toIntOrNull() ?: 10
 
-                val detalle = "${ejercicio.series} series · ${ejercicio.repeticiones} · Descanso: ${ejercicio.descansoSegundos}s\nMaterial: ${ejercicio.material}"
+                val detalle =
+                    "${ejercicio.repeticiones} · Descanso: ${ejercicio.descansoSegundos}s"
 
                 crearEjercicio(
                     pantalla,
@@ -340,13 +405,16 @@ class MainActivity : Activity() {
                     detalle,
                     repeticionesIniciales,
                     ejercicio.series,
-                    ejercicio.descansoSegundos
+                    ejercicio.descansoSegundos,
+                    ejercicio.grupoMuscular,
+                    ejercicio.instrucciones,
+                    ejercicio.material
                 )
             }
 
             crearTexto(
                 pantalla,
-                "Puedes ajustar las repeticiones de cada serie."
+                "Puedes ajustar la cantidad de cada serie."
             )
 
             crearBoton(pantalla, "FINALIZAR ENTRENAMIENTO") {
@@ -601,6 +669,7 @@ class MainActivity : Activity() {
         val menos = botonDescanso("−15 s") {
             ajustarDescanso(-15)
         }
+
         val mas = botonDescanso("+15 s") {
             ajustarDescanso(15)
         }
@@ -615,6 +684,7 @@ class MainActivity : Activity() {
             detenerCronometro()
             dialogo.dismiss()
         }
+
         val parametrosSaltar = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             dp(48)
@@ -631,6 +701,7 @@ class MainActivity : Activity() {
         )
 
         dialogoDescanso = dialogo
+
         dialogo.setOnDismissListener {
             if (dialogoDescanso === dialogo) {
                 dialogoDescanso = null
