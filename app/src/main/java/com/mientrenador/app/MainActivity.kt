@@ -27,8 +27,8 @@ import java.util.Locale
 class MainActivity : Activity() {
 
     private val fondo = Color.rgb(10, 13, 17)
-    private val azul = Color.rgb(38, 91, 125)
-    private val verde = Color.rgb(35, 120, 75)
+    private val azul = Color.rgb(35, 44, 53)
+    private val verde = Color.rgb(55, 145, 75)
     private val verdeElectrico = Color.rgb(126, 255, 0)
     private val panel = Color.rgb(22, 28, 35)
 
@@ -84,9 +84,9 @@ class MainActivity : Activity() {
     private fun crearTitulo(pantalla: LinearLayout, texto: String) {
         val titulo = TextView(this).apply {
             text = texto
-            textSize = 25f
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
+            textSize = 24f
+            setTextColor(verdeElectrico)
+            gravity = Gravity.START
             setTypeface(null, Typeface.BOLD)
             setPadding(0, dp(12), 0, dp(18))
         }
@@ -96,9 +96,9 @@ class MainActivity : Activity() {
     private fun crearTexto(pantalla: LinearLayout, texto: String) {
         val mensaje = TextView(this).apply {
             text = texto
-            textSize = 16f
-            setTextColor(Color.LTGRAY)
-            gravity = Gravity.CENTER
+            textSize = 15f
+            setTextColor(Color.rgb(190, 199, 205))
+            gravity = Gravity.START
             setPadding(dp(8), dp(10), dp(8), dp(10))
         }
         pantalla.addView(mensaje)
@@ -111,11 +111,12 @@ class MainActivity : Activity() {
     ) {
         val boton = TextView(this).apply {
             text = nombre
-            textSize = 16f
-            setTextColor(Color.WHITE)
+            textSize = 15f
+            val secundario = nombre.startsWith("VOLVER")
+            setTextColor(if (secundario) Color.WHITE else Color.rgb(10, 15, 10))
             gravity = Gravity.CENTER
             setTypeface(null, Typeface.BOLD)
-            background = forma(azul)
+            background = forma(if (secundario) panel else verdeElectrico)
             isClickable = true
             isFocusable = true
             setOnClickListener { accion() }
@@ -150,7 +151,11 @@ class MainActivity : Activity() {
         val tarjeta = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(14), dp(16), dp(14))
-            background = forma(Color.rgb(30, 36, 47))
+            background = GradientDrawable().apply {
+                setColor(panel)
+                cornerRadius = dp(14).toFloat()
+                setStroke(dp(1), Color.rgb(48, 65, 53))
+            }
         }
 
         val parametrosTarjeta = LinearLayout.LayoutParams(
@@ -173,7 +178,7 @@ class MainActivity : Activity() {
         val musculo = TextView(this).apply {
             text = "MÚSCULO PRINCIPAL  ·  $grupoMuscular"
             textSize = 12f
-            setTextColor(Color.rgb(120, 190, 235))
+            setTextColor(verdeElectrico)
             setTypeface(null, Typeface.BOLD)
             gravity = Gravity.START
             setPadding(0, 0, 0, dp(12))
@@ -228,7 +233,7 @@ class MainActivity : Activity() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(7), dp(4), dp(7), dp(4))
-                background = forma(Color.rgb(39, 47, 60))
+                background = forma(Color.rgb(30, 38, 44))
             }
 
             val numero = TextView(this).apply {
@@ -252,7 +257,7 @@ class MainActivity : Activity() {
                 hint = "Cantidad"
                 gravity = Gravity.CENTER
                 inputType = InputType.TYPE_CLASS_NUMBER
-                background = forma(Color.rgb(55, 62, 75))
+                background = forma(Color.rgb(39, 48, 55))
                 setPadding(dp(5), 0, dp(5), 0)
                 selectAll()
             }
@@ -303,7 +308,7 @@ class MainActivity : Activity() {
                     mostrarDescansoAutomatico(descansoSegundos)
                 } else {
                     boton.text = "COMPLETAR"
-                    boton.background = forma(azul)
+                    boton.background = forma(verdeElectrico)
                     campo.isEnabled = true
                     campo.setTextColor(Color.WHITE)
                 }
@@ -764,7 +769,11 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(dp(24), dp(24), dp(24), dp(20))
-            background = forma(Color.rgb(25, 32, 43))
+            background = GradientDrawable().apply {
+                setColor(panel)
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), Color.rgb(62, 85, 59))
+            }
         }
 
         val encabezado = TextView(this).apply {
