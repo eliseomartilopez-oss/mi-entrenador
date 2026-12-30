@@ -2,6 +2,7 @@
 package com.mientrenador.app
 
 import android.app.Activity
+import android.app.Dialog
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.graphics.Color
@@ -11,6 +12,7 @@ import android.media.AudioManager
 import android.media.ToneGenerator
 import android.text.InputType
 import android.view.Gravity
+import android.view.WindowManager
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -28,9 +30,10 @@ class MainActivity : Activity() {
     private val azul = Color.rgb(38, 91, 125)
     private val verde = Color.rgb(35, 120, 75)
 
-    private var descanso = 60
     private var temporizador: CountDownTimer? = null
-    private var textoCronometro: TextView? = null
+    private var dialogoDescanso: Dialog? = null
+    private var textoDescanso: TextView? = null
+    private var tiempoRestanteMs = 0L
 
     private val preferencias by lazy {
         getSharedPreferences("MiEntrenador", MODE_PRIVATE)
@@ -54,7 +57,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
-        temporizador?.cancel()
+        detenerCronometro()
         super.onDestroy()
     }
 
@@ -136,7 +139,8 @@ class MainActivity : Activity() {
         nombre: String,
         detalle: String,
         repeticiones: Int,
-        numeroSeries: Int = 3
+        numeroSeries: Int = 3,
+        descansoSegundos: Int = 60
     ) {
         crearTexto(pantalla, nombre)
         crearTexto(pantalla, detalle)
@@ -228,6 +232,7 @@ class MainActivity : Activity() {
                     boton.background = forma(verde)
                     campo.isEnabled = false
                     campo.setTextColor(Color.LTGRAY)
+                    mostrarDescansoAutomatico(descansoSegundos)
                 } else {
                     boton.text = "COMPLETAR"
                     boton.background = forma(azul)
@@ -334,7 +339,8 @@ class MainActivity : Activity() {
                     ejercicio.nombre.uppercase(Locale.getDefault()),
                     detalle,
                     repeticionesIniciales,
-                    ejercicio.series
+                    ejercicio.series,
+                    ejercicio.descansoSegundos
                 )
             }
 
@@ -342,9 +348,6 @@ class MainActivity : Activity() {
                 pantalla,
                 "Puedes ajustar las repeticiones de cada serie."
             )
-
-            descanso = sesion.ejercicios.firstOrNull()?.descansoSegundos ?: 60
-            crearCronometro(pantalla)
 
             crearBoton(pantalla, "FINALIZAR ENTRENAMIENTO") {
                 finalizarEntrenamiento(dia)
@@ -533,113 +536,161 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun crearCronometro(pantalla: LinearLayout) {
-        crearTexto(pantalla, "DESCANSO ENTRE SERIES")
+    private fun mostrarDescansoAutomatico(segundos: Int) {
+        detenerCronometro()
 
-        textoCronometro = TextView(this).apply {
-            text = formatoTiempo(descanso)
-            textSize = 38f
-            setTextColor(Color.WHITE)
+        val duracion = segundos.coerceAtLeast(1)
+        val dialogo = Dialog(this)
+        dialogo.setCancelable(false)
+
+        val tarjeta = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setTypeface(null, Typeface.BOLD)
-            setPadding(0, dp(12), 0, dp(12))
+            setPadding(dp(24), dp(24), dp(24), dp(20))
+            background = forma(Color.rgb(25, 32, 43))
         }
-        pantalla.addView(textoCronometro)
 
-        crearTexto(pantalla, "ELIGE EL TIEMPO")
+        val encabezado = TextView(this).apply {
+            text = "DESCANSO"
+            textSize = 17f
+            setTextColor(Color.LTGRAY)
+            setTypeface(null, Typeface.BOLD)
+            gravity = Gravity.CENTER
+        }
+        tarjeta.addView(encabezado)
+
+        val contador = TextView(this).apply {
+            text = formatoTiempo(duracion)
+            textSize = 54f
+            setTextColor(Color.WHITE)
+            setTypeface(null, Typeface.BOLD)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(18), 0, dp(18))
+        }
+        textoDescanso = contador
+        tarjeta.addView(contador)
+
+        val ayuda = TextView(this).apply {
+            text = "Recupera y prepárate para la siguiente serie"
+            textSize = 14f
+            setTextColor(Color.LTGRAY)
+            gravity = Gravity.CENTER
+            setPadding(0, 0, 0, dp(14))
+        }
+        tarjeta.addView(ayuda)
 
         val fila = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
 
-        for (segundos in listOf(30, 60, 90, 120)) {
-            val boton = TextView(this).apply {
-                text = "${segundos}s"
-                textSize = 14f
+        fun botonDescanso(etiqueta: String, accion: () -> Unit): TextView {
+            return TextView(this).apply {
+                text = etiqueta
+                textSize = 15f
                 setTextColor(Color.WHITE)
+                setTypeface(null, Typeface.BOLD)
                 gravity = Gravity.CENTER
-                background = forma(
-                    if (descanso == segundos) verde else azul
-                )
-
-                setOnClickListener {
-                    temporizador?.cancel()
-                    temporizador = null
-                    descanso = segundos
-                    textoCronometro?.text = formatoTiempo(descanso)
-
-                    for (i in 0 until fila.childCount) {
-                        val elemento = fila.getChildAt(i) as TextView
-                        val valor = elemento.text.toString()
-                            .replace("s", "").toInt()
-
-                        elemento.background = forma(
-                            if (valor == descanso) verde else azul
-                        )
-                    }
-                }
+                background = forma(azul)
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { accion() }
             }
-
-            val parametros = LinearLayout.LayoutParams(
-                0,
-                dp(42),
-                1f
-            )
-            parametros.setMargins(dp(3), dp(4), dp(3), dp(4))
-            fila.addView(boton, parametros)
         }
 
-        pantalla.addView(fila)
-
-        crearBoton(pantalla, "INICIAR DESCANSO") {
-            iniciarCronometro()
+        val menos = botonDescanso("−15 s") {
+            ajustarDescanso(-15)
+        }
+        val mas = botonDescanso("+15 s") {
+            ajustarDescanso(15)
         }
 
-        crearBoton(pantalla, "DETENER") {
+        val parametros = LinearLayout.LayoutParams(0, dp(48), 1f)
+        parametros.setMargins(dp(4), 0, dp(4), 0)
+        fila.addView(menos, parametros)
+        fila.addView(mas, parametros)
+        tarjeta.addView(fila)
+
+        val saltar = botonDescanso("SALTAR DESCANSO") {
             detenerCronometro()
+            dialogo.dismiss()
         }
+        val parametrosSaltar = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            dp(48)
+        )
+        parametrosSaltar.setMargins(0, dp(14), 0, 0)
+        tarjeta.addView(saltar, parametrosSaltar)
+
+        dialogo.setContentView(tarjeta)
+        dialogo.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialogo.show()
+        dialogo.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.88f).toInt(),
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
+
+        dialogoDescanso = dialogo
+        dialogo.setOnDismissListener {
+            if (dialogoDescanso === dialogo) {
+                dialogoDescanso = null
+                textoDescanso = null
+            }
+        }
+
+        iniciarDescanso(duracion)
     }
 
-    private fun iniciarCronometro() {
+    private fun iniciarDescanso(segundos: Int) {
         temporizador?.cancel()
+        tiempoRestanteMs = segundos.coerceAtLeast(1) * 1000L
+        actualizarTextoDescanso()
 
-        val duracion = descanso * 1000L
-
-        temporizador = object : CountDownTimer(duracion, 1000) {
-
+        temporizador = object : CountDownTimer(tiempoRestanteMs, 250L) {
             override fun onTick(millisUntilFinished: Long) {
-                val segundos = (millisUntilFinished + 999) / 1000
-                textoCronometro?.text = formatoTiempo(segundos.toInt())
+                tiempoRestanteMs = millisUntilFinished
+                actualizarTextoDescanso()
             }
 
             override fun onFinish() {
-                textoCronometro?.text = "¡DESCANSO TERMINADO!"
-
-                try {
-                    val sonido = ToneGenerator(
-                        AudioManager.STREAM_ALARM,
-                        100
-                    )
-                    sonido.startTone(
-                        ToneGenerator.TONE_PROP_BEEP,
-                        800
-                    )
-                    textoCronometro?.postDelayed({
-                        sonido.release()
-                    }, 1000)
-                } catch (_: Exception) {
-                }
-
+                tiempoRestanteMs = 0L
+                actualizarTextoDescanso()
                 temporizador = null
+                sonarFinDescanso()
+                dialogoDescanso?.dismiss()
             }
         }.start()
+    }
+
+    private fun ajustarDescanso(segundos: Int) {
+        val actual = ((tiempoRestanteMs + 999L) / 1000L).toInt()
+        val nuevo = (actual + segundos).coerceAtLeast(1)
+        iniciarDescanso(nuevo)
+    }
+
+    private fun actualizarTextoDescanso() {
+        val segundos = ((tiempoRestanteMs + 999L) / 1000L).toInt()
+        textoDescanso?.text = formatoTiempo(segundos)
+    }
+
+    private fun sonarFinDescanso() {
+        try {
+            val sonido = ToneGenerator(AudioManager.STREAM_ALARM, 85)
+            sonido.startTone(ToneGenerator.TONE_PROP_BEEP, 500)
+            textoDescanso?.postDelayed({ sonido.release() }, 700)
+                ?: window.decorView.postDelayed({ sonido.release() }, 700)
+        } catch (_: Exception) {
+        }
     }
 
     private fun detenerCronometro() {
         temporizador?.cancel()
         temporizador = null
-        textoCronometro?.text = formatoTiempo(descanso)
+        tiempoRestanteMs = 0L
+        dialogoDescanso?.setOnDismissListener(null)
+        dialogoDescanso?.dismiss()
+        dialogoDescanso = null
+        textoDescanso = null
     }
 
     private fun formatoTiempo(segundos: Int): String {
