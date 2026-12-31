@@ -484,7 +484,7 @@ class MainActivity : Activity() {
             mostrarEntrenamientos()
         }
         acceso("MI PROGRESO", "Tu evolución") {
-            mensajePendiente("Mi progreso")
+            mostrarProgreso()
         }
 
         crearBoton(pantalla, "HISTORIAL") {
