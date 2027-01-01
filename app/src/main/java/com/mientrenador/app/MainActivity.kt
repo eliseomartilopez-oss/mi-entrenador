@@ -973,10 +973,23 @@ class MainActivity : Activity() {
     val siguiente = TextView(this)
     siguiente.text = "  ›  "
     siguiente.textSize = 28f
-    siguiente.setTextColor(verdeElectrico)
+     val siguiente = TextView(this)
+    siguiente.text = "  ›  "
+    siguiente.textSize = 28f
+
+    val mesActual = java.util.Calendar.getInstance()
+    val puedeAvanzar =
+        mes.get(java.util.Calendar.YEAR) < mesActual.get(java.util.Calendar.YEAR) ||
+        (mes.get(java.util.Calendar.YEAR) == mesActual.get(java.util.Calendar.YEAR) &&
+         mes.get(java.util.Calendar.MONTH) < mesActual.get(java.util.Calendar.MONTH))
+
+    siguiente.setTextColor(if (puedeAvanzar) verdeElectrico else Color.GRAY)
+    siguiente.isEnabled = puedeAvanzar
     siguiente.setOnClickListener {
-        mesCalendario.add(java.util.Calendar.MONTH, 1)
-        mostrarProgreso()
+        if (puedeAvanzar) {
+            mesCalendario.add(java.util.Calendar.MONTH, 1)
+            mostrarProgreso()
+        }
     }
 
     cabecera.addView(anterior)
