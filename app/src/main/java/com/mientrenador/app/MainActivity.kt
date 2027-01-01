@@ -939,7 +939,159 @@ class MainActivity : Activity() {
         private fun dp(valor: Int): Int {
         return (valor * resources.displayMetrics.density).toInt()
     }
+    private fun mostrarCalendario(pantalla: LinearLayout) {
+    val historial = try {
+        JSONArray(preferencias.getString("historial_detallado", "[]") ?: "[]")
+    } catch (_: Exception) {
+        JSONArray()
+    }
 
+    val formato = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+    val mes = mesCalendario.clone() as java.util.Calendar
+    mes.set(java.util.Calendar.DAY_OF_MONTH, 1)
+
+    val cabecera = LinearLayout(this)
+    cabecera.orientation = LinearLayout.HORIZONTAL
+    cabecera.gravity = Gravity.CENTER
+
+    val anterior = TextView(this)
+    anterior.text = "  ‹  "
+    anterior.textSize = 28f
+    anterior.setTextColor(verdeElectrico)
+    anterior.setOnClickListener {
+        mesCalendario.add(java.util.Calendar.MONTH, -1)
+        mostrarProgreso()
+    }
+
+    val nombreMes = TextView(this)
+    nombreMes.text = SimpleDateFormat("MMMM yyyy", Locale("es", "ES"))
+        .format(mes.time).uppercase(Locale("es", "ES"))
+    nombreMes.textSize = 18f
+    nombreMes.setTextColor(Color.WHITE)
+    nombreMes.gravity = Gravity.CENTER
+
+    val siguiente = TextView(this)
+    siguiente.text = "  ›  "
+    siguiente.textSize = 28f
+    siguiente.setTextColor(verdeElectrico)
+    siguiente.setOnClickListener {
+        mesCalendario.add(java.util.Calendar.MONTH, 1)
+        mostrarProgreso()
+    }
+
+    cabecera.addView(anterior)
+    cabecera.addView(nombreMes, LinearLayout.LayoutParams(0, dp(48), 1f))
+    cabecera.addView(siguiente)
+    pantalla.addView(cabecera)
+
+    val diasSemana = listOf("L", "M", "X", "J", "V", "S", "D")
+    val filaDias = LinearLayout(this)
+    filaDias.orientation = LinearLayout.HORIZONTAL
+
+    for (dia in diasSemana) {
+        val texto = TextView(this)
+        texto.text = dia
+        texto.gravity = Gravity.CENTER
+        texto.setTextColor(verdeElectrico)
+        filaDias.addView(texto, LinearLayout.LayoutParams(0, dp(35), 1f))
+    }
+    pantalla.addView(filaDias)
+
+    val primerDia = (mes.get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7
+    val diasMes = mes.getActualMaximum(java.util.Calendar.DAY_OF_MONTH)
+
+    val fechasEntrenadas = mutableSetOf<String>()
+    for (i in 0 until historial.length()) {
+        val fecha = historial.getJSONObject(i).optString("fecha")
+        if (fecha.length >= 10) {
+            fechasEntrenadas.add(fecha.substring(0, 10))
+        }
+    }
+
+    val totalCeldas = ((primerDia + diasMes + 6) / 7) * 7
+
+    for (fila in 0 until totalCeldas / 7) {
+        val linea = LinearLayout(this)
+        linea.orientation = LinearLayout.HORIZONTAL
+
+        for (columna in 0..6) {
+            val numero = fila * 7 + columna - primerDia + 1
+            val celda = TextView(this)
+            celda.gravity = Gravity.CENTER
+            celda.textSize = 15f
+
+            if (numero in 1..diasMes) {
+                val fecha = mes.clone() as java.util.Calendar
+                fecha.set(java.util.Calendar.DAY_OF_MONTH, numero)
+                val clave = formato.format(fecha.time)
+
+                celda.text = numero.toString()
+                val entrenado = fechasEntrenadas.contains(clave)
+                celda.setTextColor(if (entrenado) Color.BLACK else Color.WHITE)
+                celda.background = GradientDrawable().apply {
+                    setColor(if (entrenado) verdeElectrico else panel)
+                    cornerRadius = dp(8).toFloat()
+                }
+                celda.setOnClickListener {
+                    mostrarDetalleFecha(clave)
+                }
+            }
+
+            val parametros = LinearLayout.LayoutParams(0, dp(42), 1f)
+            parametros.setMargins(dp(2), dp(2), dp(2), dp(2))
+            linea.addView(celda, parametros)
+        }
+        pantalla.addView(linea)
+    }
+}
+
+private fun mostrarDetalleFecha(fechaSeleccionada: String) {
+    val pantalla = prepararPantalla()
+    crearTitulo(pantalla, fechaSeleccionada)
+
+    val historial = try {
+        JSONArray(preferencias.getString("historial_detallado", "[]") ?: "[]")
+    } catch (_: Exception) {
+        JSONArray()
+    }
+
+    var encontrado = false
+
+    for (i in 0 until historial.length()) {
+        val registro = historial.getJSONObject(i)
+
+        if (registro.optString("fecha").startsWith(fechaSeleccionada)) {
+            encontrado = true
+            crearTexto(pantalla, registro.optString("dia"))
+
+            val ejercicios = registro.optJSONArray("ejercicios") ?: JSONArray()
+
+            for (j in 0 until ejercicios.length()) {
+                val ejercicio = ejercicios.getJSONObject(j)
+                crearTexto(pantalla, ejercicio.optString("nombre"))
+
+                val series = ejercicio.optJSONArray("series") ?: JSONArray()
+                for (k in 0 until series.length()) {
+                    val serie = series.getJSONObject(k)
+                    if (serie.optBoolean("completada")) {
+                        crearTexto(
+                            pantalla,
+                            "Serie ${serie.optInt("numero")}: ${serie.optInt("repeticiones")} repeticiones"
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (!encontrado) {
+        crearTexto(pantalla, "No hay entrenamientos registrados este día.")
+    }
+
+    crearBoton(pantalla, "VOLVER") {
+        mostrarProgreso()
+    }
+}
     private fun mostrarProgreso() {
     val pantalla = prepararPantalla()
     crearTitulo(pantalla, "MI PROGRESO")
@@ -1026,7 +1178,7 @@ class MainActivity : Activity() {
     crearTexto(pantalla, "SERIES COMPLETADAS: $series")
     crearTexto(pantalla, "REPETICIONES: $repeticiones")
     crearTitulo(pantalla, "CALENDARIO DE ENTRENAMIENTOS")
-mostrarCalendario(pantalla)
+    mostrarCalendario(pantalla)
     crearTitulo(pantalla, "EVOLUCIÓN · 6 MESES")
 
     val maximo = (meses.values.maxOrNull() ?: 0).coerceAtLeast(1)
