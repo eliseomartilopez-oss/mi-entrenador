@@ -938,5 +938,51 @@ class MainActivity : Activity() {
 
     private fun dp(valor: Int): Int {
         return (valor * resources.displayMetrics.density).toInt()
-    }
+        private fun mostrarProgreso() {
+        val pantalla = prepararPantalla()
+        crearTitulo(pantalla, "MI PROGRESO")
+
+        val historial = try {
+            JSONArray(
+                preferencias.getString("historial_detallado", "[]") ?: "[]"
+            )
+        } catch (_: Exception) {
+            JSONArray()
+        }
+
+        var entrenamientos = 0
+        var series = 0
+        var repeticiones = 0
+
+        for (i in 0 until historial.length()) {
+            val ejercicios = historial.getJSONObject(i)
+                .optJSONArray("ejercicios") ?: JSONArray()
+
+            var sesionCompletada = false
+
+            for (j in 0 until ejercicios.length()) {
+                val lista = ejercicios.getJSONObject(j)
+                    .optJSONArray("series") ?: JSONArray()
+
+                for (k in 0 until lista.length()) {
+                    val serie = lista.getJSONObject(k)
+                    if (serie.optBoolean("completada")) {
+                        sesionCompletada = true
+                        series++
+                        repeticiones += serie.optInt("repeticiones")
+                    }
+                }
+            }
+
+            if (sesionCompletada) entrenamientos++
+        }
+
+        crearTexto(pantalla, "ENTRENAMIENTOS: $entrenamientos")
+        crearTexto(pantalla, "SERIES COMPLETADAS: $series")
+        crearTexto(pantalla, "REPETICIONES: $repeticiones")
+
+        crearBoton(pantalla, "VOLVER") {
+            mostrarInicio()
+        }
+        }}
 }
