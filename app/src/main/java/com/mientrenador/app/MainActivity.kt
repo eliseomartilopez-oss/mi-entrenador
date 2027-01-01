@@ -1025,7 +1025,8 @@ class MainActivity : Activity() {
     crearTexto(pantalla, "ENTRENAMIENTOS: $entrenamientos")
     crearTexto(pantalla, "SERIES COMPLETADAS: $series")
     crearTexto(pantalla, "REPETICIONES: $repeticiones")
-
+    crearTitulo(pantalla, "CALENDARIO DE ENTRENAMIENTOS")
+mostrarCalendario(pantalla)
     crearTitulo(pantalla, "EVOLUCIÓN · 6 MESES")
 
     val maximo = (meses.values.maxOrNull() ?: 0).coerceAtLeast(1)
