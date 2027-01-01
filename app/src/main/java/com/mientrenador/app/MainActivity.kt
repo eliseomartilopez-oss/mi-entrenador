@@ -969,11 +969,8 @@ class MainActivity : Activity() {
     nombreMes.textSize = 18f
     nombreMes.setTextColor(Color.WHITE)
     nombreMes.gravity = Gravity.CENTER
-
+    
     val siguiente = TextView(this)
-    siguiente.text = "  ›  "
-    siguiente.textSize = 28f
-     val siguiente = TextView(this)
     siguiente.text = "  ›  "
     siguiente.textSize = 28f
 
