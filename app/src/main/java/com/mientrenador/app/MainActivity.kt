@@ -941,50 +941,109 @@ class MainActivity : Activity() {
     }
 
     private fun mostrarProgreso() {
-        val pantalla = prepararPantalla()
-        crearTitulo(pantalla, "MI PROGRESO")
+    val pantalla = prepararPantalla()
+    crearTitulo(pantalla, "MI PROGRESO")
 
-        val historial = try {
-            JSONArray(
-                preferencias.getString("historial_detallado", "[]") ?: "[]"
-            )
-        } catch (_: Exception) {
-            JSONArray()
-        }
+    val historial = try {
+        JSONArray(
+            preferencias.getString("historial_detallado", "[]") ?: "[]"
+        )
+    } catch (_: Exception) {
+        JSONArray()
+    }
 
-        var entrenamientos = 0
-        var series = 0
-        var repeticiones = 0
+    var entrenamientos = 0
+    var series = 0
+    var repeticiones = 0
 
-        for (i in 0 until historial.length()) {
-            val ejercicios = historial.getJSONObject(i)
-                .optJSONArray("ejercicios") ?: JSONArray()
+    val formato = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale("es", "ES"))
+    val meses = mutableMapOf<String, Int>()
 
-            var sesionCompletada = false
+    val calendario = java.util.Calendar.getInstance()
+    calendario.set(java.util.Calendar.DAY_OF_MONTH, 1)
+    calendario.set(java.util.Calendar.HOUR_OF_DAY, 0)
+    calendario.set(java.util.Calendar.MINUTE, 0)
+    calendario.set(java.util.Calendar.SECOND, 0)
 
-            for (j in 0 until ejercicios.length()) {
-                val lista = ejercicios.getJSONObject(j)
-                    .optJSONArray("series") ?: JSONArray()
+    val clavesMeses = mutableListOf<String>()
+    val nombresMeses = mutableListOf<String>()
 
-                for (k in 0 until lista.length()) {
-                    val serie = lista.getJSONObject(k)
-                    if (serie.optBoolean("completada")) {
-                        sesionCompletada = true
-                        series++
-                        repeticiones += serie.optInt("repeticiones")
-                    }
+    for (i in 0 until 6) {
+        val clave = SimpleDateFormat("MM/yyyy", Locale.getDefault())
+            .format(calendario.time)
+        val nombre = SimpleDateFormat("MMM yy", Locale("es", "ES"))
+            .format(calendario.time)
+
+        clavesMeses.add(0, clave)
+        nombresMeses.add(0, nombre)
+        meses[clave] = 0
+
+        calendario.add(java.util.Calendar.MONTH, -1)
+    }
+
+    for (i in 0 until historial.length()) {
+        val registro = historial.getJSONObject(i)
+        val ejercicios = registro.optJSONArray("ejercicios") ?: JSONArray()
+
+        var sesionCompletada = false
+
+        for (j in 0 until ejercicios.length()) {
+            val lista = ejercicios.getJSONObject(j)
+                .optJSONArray("series") ?: JSONArray()
+
+            for (k in 0 until lista.length()) {
+                val serie = lista.getJSONObject(k)
+
+                if (serie.optBoolean("completada")) {
+                    sesionCompletada = true
+                    series++
+                    repeticiones += serie.optInt("repeticiones")
                 }
             }
-
-            if (sesionCompletada) entrenamientos++
         }
 
-        crearTexto(pantalla, "ENTRENAMIENTOS: $entrenamientos")
-        crearTexto(pantalla, "SERIES COMPLETADAS: $series")
-        crearTexto(pantalla, "REPETICIONES: $repeticiones")
+        if (sesionCompletada) {
+            entrenamientos++
 
-        crearBoton(pantalla, "VOLVER") {
-            mostrarInicio()
+            try {
+                val fecha = formato.parse(registro.optString("fecha"))
+                if (fecha != null) {
+                    val clave = SimpleDateFormat(
+                        "MM/yyyy",
+                        Locale.getDefault()
+                    ).format(fecha)
+
+                    if (meses.containsKey(clave)) {
+                        meses[clave] = (meses[clave] ?: 0) + 1
+                    }
+                }
+            } catch (_: Exception) {
+            }
         }
     }
+
+    crearTexto(pantalla, "ENTRENAMIENTOS: $entrenamientos")
+    crearTexto(pantalla, "SERIES COMPLETADAS: $series")
+    crearTexto(pantalla, "REPETICIONES: $repeticiones")
+
+    crearTitulo(pantalla, "EVOLUCIÓN · 6 MESES")
+
+    val maximo = (meses.values.maxOrNull() ?: 0).coerceAtLeast(1)
+
+    for (i in clavesMeses.indices) {
+        val cantidad = meses[clavesMeses[i]] ?: 0
+        val barras = "█".repeat((cantidad * 12 / maximo).coerceAtLeast(
+            if (cantidad > 0) 1 else 0
+        ))
+
+        crearTexto(
+            pantalla,
+            "${nombresMeses[i]}   $barras   $cantidad"
+        )
+    }
+
+    crearBoton(pantalla, "VOLVER") {
+        mostrarInicio()
+    }
+}
 }
