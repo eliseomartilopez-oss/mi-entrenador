@@ -936,9 +936,11 @@ class MainActivity : Activity() {
         ).show()
     }
 
-    private fun dp(valor: Int): Int {
+        private fun dp(valor: Int): Int {
         return (valor * resources.displayMetrics.density).toInt()
-        private fun mostrarProgreso() {
+    }
+
+    private fun mostrarProgreso() {
         val pantalla = prepararPantalla()
         crearTitulo(pantalla, "MI PROGRESO")
 
@@ -984,5 +986,5 @@ class MainActivity : Activity() {
         crearBoton(pantalla, "VOLVER") {
             mostrarInicio()
         }
-        }}
+    }
 }
