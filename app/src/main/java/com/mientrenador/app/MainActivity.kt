@@ -532,10 +532,7 @@ class MainActivity : Activity() {
         mostrarInicio()
     }
 }
-        crearBoton(pantalla, "VOLVER AL INICIO") {
-            mostrarInicio()
-        }
-    }
+        
 
     private fun mostrarDia(dia: String) {
         detenerCronometro()
