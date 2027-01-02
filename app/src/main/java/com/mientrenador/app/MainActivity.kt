@@ -570,7 +570,8 @@ class MainActivity : Activity() {
         } else {
             crearTexto(pantalla, sesion.titulo.uppercase(Locale.getDefault()))
             crearTexto(pantalla, sesion.enfoque)
-
+            crearTexto(pantalla, "CALENTAMIENTO")
+            crearTexto(pantalla, sesion.calentamiento)
             sesion.ejercicios.forEach { ejercicio ->
                 val repeticionesIniciales = Regex("\\d+")
                     .find(ejercicio.repeticiones)
