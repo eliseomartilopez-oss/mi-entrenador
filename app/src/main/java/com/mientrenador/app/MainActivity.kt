@@ -1025,7 +1025,7 @@ class MainActivity : Activity() {
                     .apply()
 
                 dialogo.dismiss()
-                mostrarProgreso()
+                mostrarEntrenamientos()
             }
         }
     }
