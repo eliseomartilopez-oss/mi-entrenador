@@ -538,15 +538,23 @@ class MainActivity : Activity() {
                 val sesion = sesiones[indice % sesiones.size]
 
                 crearBoton(pantalla, dia.uppercase()) {
-                    mostrarDia(dia.uppercase(), sesion)
+                                val nivel = preferencias.getString("nivel_entrenamiento", "Principiante")
+                ?: "Principiante"
+
+            val sesiones = RoutineCatalog.obtenerPlan(
+                nivel,
+                diasSeleccionados.size
+            )
+
+            diasSeleccionados.forEachIndexed { indice, dia ->
+                val sesion = sesiones.getOrNull(indice)
+
+                if (sesion != null) {
+                    crearBoton(pantalla, dia.uppercase()) {
+                        mostrarDia(dia.uppercase(), sesion)
+                    }
                 }
             }
-        }
-
-        crearBoton(pantalla, "VOLVER AL INICIO") {
-            mostrarInicio()
-        }
-    }
         
 
         private fun mostrarDia(dia: String, sesion: SesionPlan) {
