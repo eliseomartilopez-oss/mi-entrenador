@@ -509,7 +509,13 @@ class MainActivity : Activity() {
 
     crearTitulo(pantalla, "ENTRENAMIENTOS")
     crearTexto(pantalla, "Organiza tu semana de entrenamiento")
+        val nivelActual = preferencias.getString(
+        "nivel_entrenamiento", "Principiante"
+    ) ?: "Principiante"
 
+    crearBoton(pantalla, "NIVEL: ${nivelActual.uppercase()}") {
+        mostrarSelectorNivel()
+    }
     crearBoton(pantalla, "PLANIFICAR MIS DÍAS") {
         mostrarPlanificacion()
     }
