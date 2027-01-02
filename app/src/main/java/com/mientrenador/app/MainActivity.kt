@@ -1073,11 +1073,7 @@ class MainActivity : Activity() {
     leyenda.addView(pendiente)
     pantalla.addView(leyenda)
 }
-
-private fun mostrarDetalleFecha(fechaSeleccionada: String) {
-}
-
-private fun mostrarDetalleFecha(fechaSeleccionada: String) {
+    private fun mostrarDetalleFecha(fechaSeleccionada: String) {
     val pantalla = prepararPantalla()
     crearTitulo(pantalla, fechaSeleccionada)
 
