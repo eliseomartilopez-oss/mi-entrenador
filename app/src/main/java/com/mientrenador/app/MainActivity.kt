@@ -325,32 +325,40 @@ class MainActivity : Activity() {
     }
 
     
-        hero.addView(acento)
+        
+    private fun mostrarInicio() {
+        detenerCronometro()
 
-        val titular = TextView(this).apply {
-            text = "HOY ES\nTU DÍA."
-            textSize = 38f
-            setLineSpacing(0f, 0.92f)
+        val pantalla = prepararPantalla(centrarVerticalmente = true)
+
+        val imagenPortada = ImageView(this).apply {
+            setImageResource(R.drawable.portada_mi_entrenador)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            adjustViewBounds = true
+            contentDescription = "Portada deportiva de Mi Entrenador"
+        }
+        val imagenParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            dp(270)
+        )
+        imagenParams.setMargins(0, 0, 0, dp(22))
+        pantalla.addView(imagenPortada, imagenParams)
+
+        val lema = TextView(this).apply {
+            text = "ENTRENA A TU MANERA"
+            textSize = 25f
+            letterSpacing = 0.06f
             setTextColor(Color.WHITE)
             setTypeface(null, Typeface.BOLD)
             gravity = Gravity.CENTER
-            setPadding(0, dp(12), 0, dp(8))
+            setPadding(0, 0, 0, dp(24))
         }
-        hero.addView(titular)
-
-        val descripcion = TextView(this).apply {
-            text = "Construye fuerza. Gana confianza.\nUn entrenamiento cada vez."
-            textSize = 14f
-            setTextColor(Color.rgb(195, 205, 199))
-            gravity = Gravity.CENTER
-            setPadding(0, 0, 0, dp(20))
-        }
-        hero.addView(descripcion)
+        pantalla.addView(lema)
 
         val empezar = TextView(this).apply {
-            text = "EMPEZAR A ENTRENAR   ›"
-            textSize = 15f
-            letterSpacing = 0.04f
+            text = "EMPEZAR"
+            textSize = 16f
+            letterSpacing = 0.08f
             setTextColor(Color.rgb(10, 15, 10))
             setTypeface(null, Typeface.BOLD)
             gravity = Gravity.CENTER
@@ -362,89 +370,19 @@ class MainActivity : Activity() {
             isFocusable = true
             setOnClickListener { mostrarEntrenamientos() }
         }
-        hero.addView(
-            empezar,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(56)
-            )
+        val empezarParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            dp(56)
         )
-
-        val seccion = TextView(this).apply {
-            text = "TU ESPACIO DE ENTRENAMIENTO"
-            textSize = 10f
-            letterSpacing = 0.14f
-            setTextColor(Color.rgb(139, 153, 160))
-            setTypeface(null, Typeface.BOLD)
-            gravity = Gravity.CENTER
-            setPadding(0, dp(3), 0, dp(9))
-        }
-        pantalla.addView(seccion)
-
-        val accesos = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-        }
-        pantalla.addView(accesos)
-
-        fun acceso(etiqueta: String, detalle: String, accion: () -> Unit) {
-            val tarjeta = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                setPadding(dp(8), dp(14), dp(8), dp(14))
-                background = GradientDrawable().apply {
-                    setColor(panel)
-                    cornerRadius = dp(14).toFloat()
-                    setStroke(dp(1), Color.rgb(48, 62, 54))
-                }
-                isClickable = true
-                isFocusable = true
-                setOnClickListener { accion() }
-            }
-
-            val nombre = TextView(this).apply {
-                text = etiqueta
-                textSize = 12f
-                setTextColor(Color.WHITE)
-                setTypeface(null, Typeface.BOLD)
-                gravity = Gravity.CENTER
-            }
-            tarjeta.addView(nombre)
-
-            val subtitulo = TextView(this).apply {
-                text = detalle
-                textSize = 10f
-                setTextColor(Color.rgb(145, 159, 151))
-                gravity = Gravity.CENTER
-                setPadding(0, dp(5), 0, 0)
-            }
-            tarjeta.addView(subtitulo)
-
-            val lp = LinearLayout.LayoutParams(0, dp(76), 1f)
-            lp.setMargins(dp(4), 0, dp(4), 0)
-            accesos.addView(tarjeta, lp)
-        }
-
-        acceso("MI SEMANA", "Plan de días") {
-            mostrarEntrenamientos()
-        }
-        acceso("MI PROGRESO", "Tu evolución") {
-            mostrarProgreso()
-        }
-                crearBoton(pantalla, "ACTIVIDADES SUAVES") {
-            mostrarActividadesSuaves()
-                }
-        crearBoton(pantalla, "HISTORIAL") {
-            mostrarHistorial()
-        }
+        empezarParams.setMargins(0, 0, 0, dp(22))
+        pantalla.addView(empezar, empezarParams)
 
         val pie = TextView(this).apply {
             text = "FUERZA  ·  CONSTANCIA  ·  PROGRESO"
-            textSize = 10f
-            letterSpacing = 0.12f
-            setTextColor(Color.rgb(112, 128, 119))
+            textSize = 11f
+            letterSpacing = 0.10f
+            setTextColor(verdeElectrico)
             gravity = Gravity.CENTER
-            setPadding(0, dp(12), 0, 0)
         }
         pantalla.addView(pie)
     }
