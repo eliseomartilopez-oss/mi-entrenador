@@ -1051,8 +1051,30 @@ class MainActivity : Activity() {
             parametros.setMargins(dp(2), dp(2), dp(2), dp(2))
             linea.addView(celda, parametros)
         }
-        pantalla.addView(linea)
+                pantalla.addView(linea)
     }
+
+    val leyenda = LinearLayout(this)
+    leyenda.orientation = LinearLayout.HORIZONTAL
+    leyenda.gravity = Gravity.CENTER
+    leyenda.setPadding(0, dp(12), 0, dp(12))
+
+    val entrenado = TextView(this)
+    entrenado.text = "■ Entrenado"
+    entrenado.setTextColor(verdeElectrico)
+    entrenado.textSize = 13f
+
+    val pendiente = TextView(this)
+    pendiente.text = "    ■ Sin entrenamiento"
+    pendiente.setTextColor(Color.WHITE)
+    pendiente.textSize = 13f
+
+    leyenda.addView(entrenado)
+    leyenda.addView(pendiente)
+    pantalla.addView(leyenda)
+}
+
+private fun mostrarDetalleFecha(fechaSeleccionada: String) {
 }
 
 private fun mostrarDetalleFecha(fechaSeleccionada: String) {
