@@ -1321,7 +1321,28 @@ class MainActivity : Activity() {
             pantalla,
             "SIGUIENTE HITO · $siguienteHito entrenamientos."
         )
+                crearTitulo(pantalla, "TUS INSIGNIAS")
 
+        val insignias = listOf(
+            1 to "PRIMER PASO",
+            5 to "CONSTANCIA",
+            10 to "DISCIPLINA",
+            20 to "IMPARABLE",
+            30 to "ATLETA"
+        )
+
+        insignias.forEach { (objetivo, nombre) ->
+            val estado = if (total >= objetivo) {
+                "CONSEGUIDA"
+            } else {
+                "BLOQUEADA · FALTAN ${objetivo - total} ENTRENAMIENTOS"
+            }
+
+            crearTexto(
+                pantalla,
+                "$nombre · $estado"
+            )
+        }
         val rendimiento = linkedMapOf<String, MutableList<Int>>()
 
         for (registro in sesionesValidas) {
