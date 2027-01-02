@@ -502,36 +502,51 @@ class MainActivity : Activity() {
         pantalla.addView(pie)
     }
 
-    private fun mostrarEntrenamientos() {
-    detenerCronometro()
+        private fun mostrarEntrenamientos() {
+        detenerCronometro()
 
-    val pantalla = prepararPantalla()
+        val pantalla = prepararPantalla()
 
-    crearTitulo(pantalla, "ENTRENAMIENTOS")
-    crearTexto(pantalla, "Organiza tu semana de entrenamiento")
+        crearTitulo(pantalla, "ENTRENAMIENTOS")
+        crearTexto(pantalla, "Organiza tu semana de entrenamiento")
 
-    crearBoton(pantalla, "PLANIFICAR MIS DÍAS") {
-        mostrarPlanificacion()
+        crearBoton(pantalla, "PLANIFICAR MIS DÍAS") {
+            mostrarPlanificacion()
+        }
+
+        val diasSemana = listOf(
+            "Lunes", "Martes", "Miércoles", "Jueves",
+            "Viernes", "Sábado", "Domingo"
+        )
+
+        val guardados = preferencias.getStringSet(
+            "dias_planificados", emptySet()
+        ) ?: emptySet()
+
+        val diasSeleccionados = diasSemana.filter {
+            it in guardados
+        }
+
+        if (diasSeleccionados.isEmpty()) {
+            crearTexto(pantalla, "Primero elige tus días de entrenamiento.")
+        } else {
+            crearTexto(pantalla, "Selecciona el día que quieres entrenar")
+
+            val sesiones = RoutineCatalog.obtenerTodas()
+
+            diasSeleccionados.forEachIndexed { indice, dia ->
+                val sesion = sesiones[indice % sesiones.size]
+
+                crearBoton(pantalla, dia.uppercase()) {
+                    mostrarDia(dia.uppercase(), sesion)
+                }
+            }
+        }
+
+        crearBoton(pantalla, "VOLVER AL INICIO") {
+            mostrarInicio()
+        }
     }
-
-    crearTexto(pantalla, "Selecciona el día que quieres entrenar")
-
-    crearBoton(pantalla, "MARTES") {
-        mostrarDia("MARTES")
-    }
-
-    crearBoton(pantalla, "JUEVES") {
-        mostrarDia("JUEVES")
-    }
-
-    crearBoton(pantalla, "SÁBADO") {
-        mostrarDia("SÁBADO")
-    }
-
-    crearBoton(pantalla, "VOLVER AL INICIO") {
-        mostrarInicio()
-    }
-}
         
 
     private fun mostrarDia(dia: String) {
