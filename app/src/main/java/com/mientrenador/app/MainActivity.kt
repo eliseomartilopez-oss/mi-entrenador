@@ -1459,6 +1459,7 @@ class MainActivity : Activity() {
     crearTexto(pantalla, "ENTRENAMIENTOS: $entrenamientos")
     crearTexto(pantalla, "SERIES COMPLETADAS: $series")
     crearTexto(pantalla, "REPETICIONES: $repeticiones")
+    mostrarSiguienteReto(pantalla, historial)
     crearBoton(pantalla, "PLANIFICAR DÍAS DE ENTRENAMIENTO") {
     mostrarPlanificacion()
 }
