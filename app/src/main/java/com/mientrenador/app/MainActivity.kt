@@ -939,6 +939,42 @@ class MainActivity : Activity() {
         private fun dp(valor: Int): Int {
         return (valor * resources.displayMetrics.density).toInt()
     }
+        private fun mostrarPlanificacion() {
+    val dias = arrayOf(
+        "Lunes", "Martes", "Miércoles", "Jueves",
+        "Viernes", "Sábado", "Domingo"
+    )
+
+    val guardados = preferencias.getStringSet(
+        "dias_planificados", emptySet()
+    ) ?: emptySet()
+
+    val seleccionados = guardados.toMutableSet()
+    val marcados = BooleanArray(dias.size) { i ->
+        dias[i] in seleccionados
+    }
+
+    android.app.AlertDialog.Builder(this)
+        .setTitle("ELIGE TUS DÍAS DE ENTRENAMIENTO")
+        .setMultiChoiceItems(dias, marcados) { _, cual, marcado ->
+            if (marcado) {
+                seleccionados.add(dias[cual])
+            } else {
+                seleccionados.remove(dias[cual])
+            }
+        }
+        .setPositiveButton("GUARDAR") { _, _ ->
+            preferencias.edit()
+                .putStringSet(
+                    "dias_planificados",
+                    HashSet(seleccionados)
+                )
+                .apply()
+            mostrarProgreso()
+        }
+        .setNegativeButton("CANCELAR", null)
+        .show()
+}
     private fun mostrarCalendario(pantalla: LinearLayout) {
     val historial = try {
         JSONArray(preferencias.getString("historial_detallado", "[]") ?: "[]")
