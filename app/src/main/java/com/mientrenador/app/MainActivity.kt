@@ -1262,6 +1262,118 @@ class MainActivity : Activity() {
         mostrarProgreso()
     }
 }
+    
+    private fun mostrarSiguienteReto(pantalla: LinearLayout, historial: JSONArray) {
+        crearTitulo(pantalla, "TU SIGUIENTE RETO")
+
+        crearTexto(
+            pantalla,
+            "Tu progreso se analiza a partir de tus entrenamientos guardados."
+        )
+
+        val sesionesValidas = mutableListOf<JSONObject>()
+
+        for (i in 0 until historial.length()) {
+            val registro = historial.optJSONObject(i) ?: continue
+            val ejercicios = registro.optJSONArray("ejercicios") ?: JSONArray()
+            var tieneTrabajo = false
+
+            for (j in 0 until ejercicios.length()) {
+                val series = ejercicios.optJSONObject(j)
+                    ?.optJSONArray("series") ?: JSONArray()
+
+                for (k in 0 until series.length()) {
+                    if (series.optJSONObject(k)?.optBoolean("completada") == true) {
+                        tieneTrabajo = true
+                        break
+                    }
+                }
+                if (tieneTrabajo) break
+            }
+
+            if (tieneTrabajo) sesionesValidas.add(registro)
+        }
+
+        val total = sesionesValidas.size
+
+        val siguienteHito = when {
+            total < 5 -> 5
+            total < 10 -> 10
+            total < 20 -> 20
+            total < 30 -> 30
+            else -> ((total / 10) + 1) * 10
+        }
+
+        if (total == 0) {
+            crearTexto(
+                pantalla,
+                "RETO INICIAL · Completa tu primer entrenamiento."
+            )
+            return
+        }
+
+        crearTexto(
+            pantalla,
+            "CONSTANCIA · $total entrenamientos completados."
+        )
+
+        crearTexto(
+            pantalla,
+            "SIGUIENTE HITO · $siguienteHito entrenamientos."
+        )
+
+        val rendimiento = linkedMapOf<String, MutableList<Int>>()
+
+        for (registro in sesionesValidas) {
+            val ejercicios = registro.optJSONArray("ejercicios") ?: JSONArray()
+
+            for (j in 0 until ejercicios.length()) {
+                val ejercicio = ejercicios.optJSONObject(j) ?: continue
+                val nombre = ejercicio.optString("nombre", "Ejercicio")
+                val series = ejercicio.optJSONArray("series") ?: JSONArray()
+
+                var repeticiones = 0
+                var completadas = 0
+
+                for (k in 0 until series.length()) {
+                    val serie = series.optJSONObject(k) ?: continue
+
+                    if (serie.optBoolean("completada")) {
+                        repeticiones += serie.optInt("repeticiones").coerceAtLeast(0)
+                        completadas++
+                    }
+                }
+
+                if (completadas > 0) {
+                    rendimiento.getOrPut(nombre) { mutableListOf() }
+                        .add(repeticiones)
+                }
+            }
+        }
+
+        crearTitulo(pantalla, "TUS MARCAS PERSONALES")
+
+        rendimiento.forEach { (nombre, resultados) ->
+            val mejor = resultados.maxOrNull() ?: 0
+            val ultimo = resultados.lastOrNull() ?: 0
+
+            crearTexto(
+                pantalla,
+                "$nombre\n" +
+                    "Mejor marca: $mejor repeticiones totales\n" +
+                    "Último registro: $ultimo\n" +
+                    "Próximo objetivo: $mejor + 1"
+            )
+        }
+
+        crearTexto(
+            pantalla,
+            "PROGRESIÓN INTELIGENTE · Mejora solo si mantienes " +
+                "una técnica correcta, sin dolor y con buena recuperación. " +
+                "Si no, repite el mismo objetivo."
+        )
+    }
+
     private fun mostrarProgreso() {
     val pantalla = prepararPantalla()
     crearTitulo(pantalla, "MI PROGRESO")
