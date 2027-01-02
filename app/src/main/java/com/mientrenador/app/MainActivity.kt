@@ -1343,6 +1343,81 @@ class MainActivity : Activity() {
                 "$nombre · $estado"
             )
         }
+                crearTitulo(pantalla, "RETO DE ESTA SEMANA")
+
+        val diasPlanificados = preferencias.getStringSet(
+            "dias_planificados",
+            emptySet()
+        ) ?: emptySet()
+
+        val objetivoSemanal = diasPlanificados.size
+
+        if (objetivoSemanal == 0) {
+            crearTexto(
+                pantalla,
+                "Configura tus días de entrenamiento para activar tu reto semanal."
+            )
+        } else {
+            val calendarioActual = java.util.Calendar.getInstance()
+            val semanaActual = calendarioActual.get(
+                java.util.Calendar.WEEK_OF_YEAR
+            )
+            val anioActual = calendarioActual.get(
+                java.util.Calendar.YEAR
+            )
+
+            var entrenamientosSemana = 0
+
+            for (registro in sesionesValidas) {
+                try {
+                    val fecha = SimpleDateFormat(
+                        "dd/MM/yyyy HH:mm",
+                        Locale("es", "ES")
+                    ).parse(registro.optString("fecha"))
+
+                    if (fecha != null) {
+                        val calendarioRegistro =
+                            java.util.Calendar.getInstance()
+
+                        calendarioRegistro.time = fecha
+
+                        if (
+                            calendarioRegistro.get(
+                                java.util.Calendar.WEEK_OF_YEAR
+                            ) == semanaActual &&
+                            calendarioRegistro.get(
+                                java.util.Calendar.YEAR
+                            ) == anioActual
+                        ) {
+                            entrenamientosSemana++
+                        }
+                    }
+                } catch (_: Exception) {
+                }
+            }
+
+            val progresoSemanal = entrenamientosSemana
+                .coerceAtMost(objetivoSemanal)
+
+            crearTexto(
+                pantalla,
+                "OBJETIVO: $objetivoSemanal entrenamientos"
+            )
+
+            crearTexto(
+                pantalla,
+                "COMPLETADOS: $progresoSemanal de $objetivoSemanal"
+            )
+
+            crearTexto(
+                pantalla,
+                if (progresoSemanal >= objetivoSemanal) {
+                    "¡RETO SEMANAL CONSEGUIDO!"
+                } else {
+                    "TE FALTAN ${objetivoSemanal - progresoSemanal} ENTRENAMIENTOS"
+                }
+            )
+        }
         val rendimiento = linkedMapOf<String, MutableList<Int>>()
 
         for (registro in sesionesValidas) {
