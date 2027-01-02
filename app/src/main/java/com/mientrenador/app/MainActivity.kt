@@ -324,74 +324,7 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun mostrarInicio() {
-        detenerCronometro()
-
-        val pantalla = prepararPantalla(centrarVerticalmente = true)
-
-        val marca = TextView(this).apply {
-            text = "MI ENTRENADOR"
-            textSize = 14f
-            letterSpacing = 0.22f
-            setTextColor(verdeElectrico)
-            setTypeface(null, Typeface.BOLD)
-            gravity = Gravity.CENTER
-            setPadding(0, 0, 0, dp(8))
-        }
-        pantalla.addView(marca)
-
-        val lema = TextView(this).apply {
-            text = "TU CASA. TU ENTRENAMIENTO. TU PROGRESO."
-            textSize = 10f
-            letterSpacing = 0.12f
-            setTextColor(Color.rgb(165, 176, 185))
-            gravity = Gravity.CENTER
-            setPadding(0, 0, 0, dp(18))
-        }
-        pantalla.addView(lema)
-
-        val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(22), dp(26), dp(22), dp(24))
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(
-                    Color.rgb(31, 48, 39),
-                    Color.rgb(17, 24, 27),
-                    Color.rgb(14, 18, 24)
-                )
-            ).apply {
-                cornerRadius = dp(22).toFloat()
-            }
-        }
-
-        val heroParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        )
-        heroParams.setMargins(0, 0, 0, dp(16))
-        pantalla.addView(hero, heroParams)
-        val imagenPortada = ImageView(this).apply {
-            setImageResource(R.drawable.portada_mi_entrenador)
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            contentDescription = "Portada deportiva de Mi Entrenador"
-        }
-
-        val imagenPortadaParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            dp(190)
-        )
-        imagenPortadaParams.setMargins(0, 0, 0, dp(18))
-        hero.addView(imagenPortada, imagenPortadaParams)
-        val acento = TextView(this).apply {
-            text = "●  ENTRENA A TU MANERA"
-            textSize = 11f
-            letterSpacing = 0.08f
-            setTextColor(verdeElectrico)
-            setTypeface(null, Typeface.BOLD)
-            gravity = Gravity.CENTER
-        }
+    
         hero.addView(acento)
 
         val titular = TextView(this).apply {
