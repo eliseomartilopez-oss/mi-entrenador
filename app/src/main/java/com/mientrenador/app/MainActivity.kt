@@ -339,7 +339,7 @@ class MainActivity : Activity() {
         }
         val imagenParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
-            dp(270)
+            dp(380)
         )
         imagenParams.setMargins(0, 0, 0, dp(22))
         pantalla.addView(imagenPortada, imagenParams)
