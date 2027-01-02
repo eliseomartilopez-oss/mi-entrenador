@@ -503,59 +503,59 @@ class MainActivity : Activity() {
     }
 
         private fun mostrarEntrenamientos() {
-        detenerCronometro()
+    detenerCronometro()
 
-        val pantalla = prepararPantalla()
+    val pantalla = prepararPantalla()
 
-        crearTitulo(pantalla, "ENTRENAMIENTOS")
-        crearTexto(pantalla, "Organiza tu semana de entrenamiento")
+    crearTitulo(pantalla, "ENTRENAMIENTOS")
+    crearTexto(pantalla, "Organiza tu semana de entrenamiento")
 
-        crearBoton(pantalla, "PLANIFICAR MIS DÍAS") {
-            mostrarPlanificacion()
-        }
+    crearBoton(pantalla, "PLANIFICAR MIS DÍAS") {
+        mostrarPlanificacion()
+    }
 
-        val diasSemana = listOf(
-            "Lunes", "Martes", "Miércoles", "Jueves",
-            "Viernes", "Sábado", "Domingo"
+    val diasSemana = listOf(
+        "Lunes", "Martes", "Miércoles", "Jueves",
+        "Viernes", "Sábado", "Domingo"
+    )
+
+    val guardados = preferencias.getStringSet(
+        "dias_planificados", emptySet()
+    ) ?: emptySet()
+
+    val diasSeleccionados = diasSemana.filter {
+        it in guardados
+    }
+
+    if (diasSeleccionados.isEmpty()) {
+        crearTexto(pantalla, "Primero elige tus días de entrenamiento.")
+    } else {
+        crearTexto(pantalla, "Selecciona el día que quieres entrenar")
+
+        val nivel = preferencias.getString(
+            "nivel_entrenamiento", "Principiante"
+        ) ?: "Principiante"
+
+        val sesiones = RoutineCatalog.obtenerPlan(
+            nivel,
+            diasSeleccionados.size
         )
 
-        val guardados = preferencias.getStringSet(
-            "dias_planificados", emptySet()
-        ) ?: emptySet()
+        diasSeleccionados.forEachIndexed { indice, dia ->
+            val sesion = sesiones.getOrNull(indice)
 
-        val diasSeleccionados = diasSemana.filter {
-            it in guardados
-        }
-
-        if (diasSeleccionados.isEmpty()) {
-            crearTexto(pantalla, "Primero elige tus días de entrenamiento.")
-        } else {
-            crearTexto(pantalla, "Selecciona el día que quieres entrenar")
-
-            val sesiones = RoutineCatalog.obtenerTodas()
-
-            diasSeleccionados.forEachIndexed { indice, dia ->
-                val sesion = sesiones[indice % sesiones.size]
-
+            if (sesion != null) {
                 crearBoton(pantalla, dia.uppercase()) {
-                                val nivel = preferencias.getString("nivel_entrenamiento", "Principiante")
-                ?: "Principiante"
-
-            val sesiones = RoutineCatalog.obtenerPlan(
-                nivel,
-                diasSeleccionados.size
-            )
-
-            diasSeleccionados.forEachIndexed { indice, dia ->
-                val sesion = sesiones.getOrNull(indice)
-
-                if (sesion != null) {
-                    crearBoton(pantalla, dia.uppercase()) {
-                        mostrarDia(dia.uppercase(), sesion)
-                    }
+                    mostrarDia(dia.uppercase(), sesion)
                 }
             }
-        
+        }
+    }
+
+    crearBoton(pantalla, "VOLVER AL INICIO") {
+        mostrarInicio()
+    }
+}
 
         private fun mostrarDia(dia: String, sesion: SesionPlan) {
         detenerCronometro()
