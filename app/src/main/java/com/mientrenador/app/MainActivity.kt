@@ -486,7 +486,9 @@ class MainActivity : Activity() {
         acceso("MI PROGRESO", "Tu evolución") {
             mostrarProgreso()
         }
-
+                crearBoton(pantalla, "ACTIVIDADES SUAVES") {
+            mostrarActividadesSuaves()
+                }
         crearBoton(pantalla, "HISTORIAL") {
             mostrarHistorial()
         }
@@ -1370,4 +1372,128 @@ class MainActivity : Activity() {
         mostrarInicio()
     }
 }
+    private fun mostrarActividadesSuaves() {
+        detenerCronometro()
+
+        val pantalla = prepararPantalla()
+        crearTitulo(pantalla, "ACTIVIDADES SUAVES")
+        crearTexto(
+            pantalla,
+            "Registra paseos, caminatas, bicicleta y cardio ligero."
+        )
+
+        crearBoton(pantalla, "REGISTRAR ACTIVIDAD") {
+            val tipos = arrayOf(
+                "Paseo",
+                "Caminata",
+                "Bicicleta",
+                "Cardio suave"
+            )
+
+            android.app.AlertDialog.Builder(this)
+                .setTitle("TIPO DE ACTIVIDAD")
+                .setItems(tipos) { _, cual ->
+
+                    val campoDuracion = EditText(this).apply {
+                        hint = "Duración en minutos"
+                        inputType = InputType.TYPE_CLASS_NUMBER
+                    }
+
+                    android.app.AlertDialog.Builder(this)
+                        .setTitle(tipos[cual])
+                        .setMessage("¿Cuántos minutos has realizado?")
+                        .setView(campoDuracion)
+                        .setPositiveButton("GUARDAR") { _, _ ->
+
+                            val duracion = campoDuracion.text
+                                .toString()
+                                .toIntOrNull()
+
+                            if (duracion == null || duracion <= 0) {
+                                Toast.makeText(
+                                    this,
+                                    "Introduce una duración válida.",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            } else {
+                                val actividades = try {
+                                    JSONArray(
+                                        preferencias.getString(
+                                            "actividades_suaves",
+                                            "[]"
+                                        ) ?: "[]"
+                                    )
+                                } catch (_: Exception) {
+                                    JSONArray()
+                                }
+
+                                val registro = JSONObject()
+                                registro.put(
+                                    "fecha",
+                                    SimpleDateFormat(
+                                        "dd/MM/yyyy HH:mm",
+                                        Locale("es", "ES")
+                                    ).format(Date())
+                                )
+                                registro.put("tipo", tipos[cual])
+                                registro.put("duracion", duracion)
+
+                                actividades.put(registro)
+
+                                preferencias.edit()
+                                    .putString(
+                                        "actividades_suaves",
+                                        actividades.toString()
+                                    )
+                                    .apply()
+
+                                Toast.makeText(
+                                    this,
+                                    "Actividad guardada.",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+
+                                mostrarActividadesSuaves()
+                            }
+                        }
+                        .setNegativeButton("CANCELAR", null)
+                        .show()
+                }
+                .setNegativeButton("CANCELAR", null)
+                .show()
+        }
+
+        val actividades = try {
+            JSONArray(
+                preferencias.getString(
+                    "actividades_suaves",
+                    "[]"
+                ) ?: "[]"
+            )
+        } catch (_: Exception) {
+            JSONArray()
+        }
+
+        if (actividades.length() == 0) {
+            crearTexto(pantalla, "Todavía no tienes actividades registradas.")
+        } else {
+            crearTexto(pantalla, "HISTORIAL DE ACTIVIDADES")
+
+            for (i in actividades.length() - 1 downTo 0) {
+                val actividad = actividades.getJSONObject(i)
+
+                crearTexto(
+                    pantalla,
+                    "${actividad.optString("tipo")} · " +
+                    "${actividad.optInt("duracion")} minutos\n" +
+                    actividad.optString("fecha")
+                )
+            }
+        }
+
+        crearBoton(pantalla, "VOLVER AL INICIO") {
+            mostrarInicio()
+        }
+    }
+
 }
