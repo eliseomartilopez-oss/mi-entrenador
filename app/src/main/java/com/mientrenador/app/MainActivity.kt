@@ -1205,6 +1205,12 @@ class MainActivity : Activity() {
     crearTexto(pantalla, "ENTRENAMIENTOS: $entrenamientos")
     crearTexto(pantalla, "SERIES COMPLETADAS: $series")
     crearTexto(pantalla, "REPETICIONES: $repeticiones")
+    crearBoton(pantalla, "PLANIFICAR DÍAS DE ENTRENAMIENTO") {
+    mostrarPlanificacion()
+}
+    crearBoton(pantalla, "PLANIFICAR DÍAS DE ENTRENAMIENTO") {
+    mostrarPlanificacion()
+}
     crearTitulo(pantalla, "CALENDARIO DE ENTRENAMIENTOS")
     mostrarCalendario(pantalla)
     crearTitulo(pantalla, "EVOLUCIÓN · 6 MESES")
