@@ -14,6 +14,7 @@ import android.text.InputType
 import android.view.Gravity
 import android.view.WindowManager
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.ScrollView
@@ -371,7 +372,18 @@ class MainActivity : Activity() {
         )
         heroParams.setMargins(0, 0, 0, dp(16))
         pantalla.addView(hero, heroParams)
+        val imagenPortada = ImageView(this).apply {
+            setImageResource(R.drawable.portada_mi_entrenador)
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            contentDescription = "Portada deportiva de Mi Entrenador"
+        }
 
+        val imagenPortadaParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            dp(190)
+        )
+        imagenPortadaParams.setMargins(0, 0, 0, dp(18))
+        hero.addView(imagenPortada, imagenPortadaParams)
         val acento = TextView(this).apply {
             text = "●  ENTRENA A TU MANERA"
             textSize = 11f
