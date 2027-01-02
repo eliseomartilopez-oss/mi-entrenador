@@ -503,27 +503,35 @@ class MainActivity : Activity() {
     }
 
     private fun mostrarEntrenamientos() {
-        detenerCronometro()
+    detenerCronometro()
 
-        val pantalla = prepararPantalla()
+    val pantalla = prepararPantalla()
 
-        crearTitulo(pantalla, "ENTRENAMIENTOS")
-        crearTexto(pantalla, "Selecciona el día que quieres entrenar")
+    crearTitulo(pantalla, "ENTRENAMIENTOS")
+    crearTexto(pantalla, "Organiza tu semana de entrenamiento")
 
-        crearBoton(pantalla, "MARTES") {
-            mostrarDia("MARTES")
-        }
+    crearBoton(pantalla, "PLANIFICAR MIS DÍAS") {
+        mostrarPlanificacion()
+    }
 
-        crearBoton(pantalla, "JUEVES") {
-            mostrarDia("JUEVES")
-        }
+    crearTexto(pantalla, "Selecciona el día que quieres entrenar")
 
-        crearBoton(pantalla, "SÁBADO") {
-            mostrarDia("SÁBADO")
-        }
+    crearBoton(pantalla, "MARTES") {
+        mostrarDia("MARTES")
+    }
 
-        crearTexto(pantalla, "También podremos entrenar otros días.")
+    crearBoton(pantalla, "JUEVES") {
+        mostrarDia("JUEVES")
+    }
 
+    crearBoton(pantalla, "SÁBADO") {
+        mostrarDia("SÁBADO")
+    }
+
+    crearBoton(pantalla, "VOLVER AL INICIO") {
+        mostrarInicio()
+    }
+}
         crearBoton(pantalla, "VOLVER AL INICIO") {
             mostrarInicio()
         }
