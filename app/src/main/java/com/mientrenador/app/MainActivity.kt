@@ -949,31 +949,69 @@ class MainActivity : Activity() {
         "dias_planificados", emptySet()
     ) ?: emptySet()
 
-    val seleccionados = guardados.toMutableSet()
+    val seleccionados = guardados
+        .filter { it in dias }
+        .take(4)
+        .toMutableSet()
+
     val marcados = BooleanArray(dias.size) { i ->
         dias[i] in seleccionados
     }
 
-    android.app.AlertDialog.Builder(this)
-        .setTitle("ELIGE TUS DÍAS DE ENTRENAMIENTO")
-        .setMultiChoiceItems(dias, marcados) { _, cual, marcado ->
+    val dialogo = android.app.AlertDialog.Builder(this)
+        .setTitle("ELIGE 2, 3 O 4 DÍAS DE FUERZA")
+        .setMultiChoiceItems(
+            dias,
+            marcados
+        ) { ventana, cual, marcado ->
+
             if (marcado) {
-                seleccionados.add(dias[cual])
+                if (seleccionados.size >= 4) {
+                    (ventana as android.app.AlertDialog)
+                        .listView.setItemChecked(cual, false)
+
+                    android.widget.Toast.makeText(
+                        this,
+                        "Puedes elegir un máximo de 4 días",
+                        android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    seleccionados.add(dias[cual])
+                }
             } else {
                 seleccionados.remove(dias[cual])
             }
         }
-        .setPositiveButton("GUARDAR") { _, _ ->
-            preferencias.edit()
-                .putStringSet(
-                    "dias_planificados",
-                    HashSet(seleccionados)
-                )
-                .apply()
-            mostrarProgreso()
-        }
+        .setPositiveButton("GUARDAR", null)
         .setNegativeButton("CANCELAR", null)
-        .show()
+        .create()
+
+    dialogo.setOnShowListener {
+        dialogo.getButton(
+            android.app.AlertDialog.BUTTON_POSITIVE
+        ).setOnClickListener {
+
+            if (seleccionados.size < 2) {
+                android.widget.Toast.makeText(
+                    this,
+                    "Selecciona al menos 2 días",
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+            } else {
+                preferencias.edit()
+                    .putStringSet(
+                        "dias_planificados",
+                        HashSet(seleccionados)
+                    )
+                    .apply()
+
+                dialogo.dismiss()
+                mostrarProgreso()
+            }
+        }
+    }
+
+    dialogo.show()
 }
     private fun mostrarCalendario(pantalla: LinearLayout) {
     val historial = try {
