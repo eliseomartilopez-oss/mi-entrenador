@@ -549,12 +549,11 @@ class MainActivity : Activity() {
     }
         
 
-    private fun mostrarDia(dia: String) {
+        private fun mostrarDia(dia: String, sesion: SesionPlan) {
         detenerCronometro()
         ejerciciosActuales.clear()
 
         val pantalla = prepararPantalla()
-        val sesion = RoutineCatalog.obtenerPorDia(dia)
 
         crearTitulo(pantalla, dia)
 
