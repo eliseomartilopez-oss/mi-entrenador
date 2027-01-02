@@ -973,7 +973,39 @@ class MainActivity : Activity() {
         private fun dp(valor: Int): Int {
         return (valor * resources.displayMetrics.density).toInt()
     }
-        private fun mostrarPlanificacion() {
+    
+    private fun mostrarSelectorNivel() {
+        val niveles = arrayOf("Principiante", "Intermedio")
+
+        val nivelActual = preferencias.getString(
+            "nivel_entrenamiento", "Principiante"
+        ) ?: "Principiante"
+
+        val seleccionado = niveles.indexOf(nivelActual)
+            .let { if (it >= 0) it else 0 }
+
+        val dialogo = android.app.AlertDialog.Builder(this)
+            .setTitle("ELIGE TU NIVEL")
+            .setSingleChoiceItems(
+                niveles,
+                seleccionado
+            ) { ventana, cual ->
+
+                preferencias.edit()
+                    .putString("nivel_entrenamiento", niveles[cual])
+                    .apply()
+
+                ventana.dismiss()
+                mostrarEntrenamientos()
+            }
+            .setNegativeButton("CANCELAR", null)
+            .create()
+
+        dialogo.show()
+    }
+
+    
+    private fun mostrarPlanificacion() {
     val dias = arrayOf(
         "Lunes", "Martes", "Miércoles", "Jueves",
         "Viernes", "Sábado", "Domingo"
